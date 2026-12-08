@@ -3,8 +3,9 @@ import type { AssertionError } from 'node:assert'
 import { expect } from 'expect'
 import { stripSnapshotIndentation } from '@vitest/snapshot'
 import { SnapshotService } from '../snapshot.js'
-import { awaitElementOrArray, isElementOrArrayOrMultiRemoteElementLike, isMultiRemoteElement, isMultiRemoteElementArray, isStrictlyElementArray } from '../util/elementsUtil.js'
-import { getElementsPerInstance } from '../util/multiRemoteUtils.js'
+import { awaitElementOrArray, isElementOrArrayOrMultiRemoteElementLike, isMultiRemoteElementArray, isStrictlyElementArray } from '../util/elementsUtil.js'
+import { enhanceErrorBe } from '../util/formatMessage.js'
+import { getElementsPerInstance, getInstanceOrUndefined } from '../util/multiRemoteUtils.js'
 import { filterInlineSnapshotStack } from '../util/stackUtil.js'
 import type { WdioMatcherContext } from '../types.js'
 
@@ -89,20 +90,20 @@ const getOuterHTML = (element: WebdriverIO.Element) => element.getHTML({ include
  * The outerHTML shared by every instance, like without multi-remote, else one outerHTML per instance, keyed by instance
  * name (sorted, whatever the instances order or the snapshotFormat).
  */
-const getMultiRemoteOuterHTML = async (multiRemoteElements: WebdriverIO.MultiRemoteElement | WebdriverIO.MultiRemoteElementArray) => {
-    const isSingleElement = isMultiRemoteElement(multiRemoteElements)
-    if (!isSingleElement && multiRemoteElements.length === 0) {
-        // An empty `MultiRemoteElementArray`, found on no instance
-        return []
-    }
-    const instances = [...(isSingleElement ? multiRemoteElements.instances : multiRemoteElements.parent.instances)].sort()
-    const elementsPerInstance = isSingleElement ? undefined : getElementsPerInstance(multiRemoteElements, instances)
-    const htmlPerInstance: Record<string, unknown> = Object.fromEntries(await Promise.all(instances.map(async (instance) => [
-        instance,
-        elementsPerInstance
-            ? await Promise.all(elementsPerInstance[instance].map(getOuterHTML))
-            : await getOuterHTML((multiRemoteElements as WebdriverIO.MultiRemoteElement).getInstance(instance))
-    ])))
+const getMultiRemoteOuterHTML = async (
+    elementsPerInstance: Record<string, WebdriverIO.Element | WebdriverIO.Element[]>,
+    instances: string[]
+) => {
+    const sortedInstances = [...instances].sort()
+    const htmlPerInstance: Record<string, unknown> = Object.fromEntries(await Promise.all(sortedInstances.map(async (instance) => {
+        const entry = elementsPerInstance[instance]
+        return [
+            instance,
+            Array.isArray(entry)
+                ? await Promise.all(entry.map(getOuterHTML))
+                : await getOuterHTML(entry)
+        ]
+    })))
     const htmls = Object.values(htmlPerInstance)
     return htmls.every((html) => JSON.stringify(html) === JSON.stringify(htmls[0])) ? htmls[0] : htmlPerInstance
 }
@@ -113,15 +114,43 @@ const getMultiRemoteOuterHTML = async (multiRemoteElements: WebdriverIO.MultiRem
  * @param message optional message on failure
  * @returns matcher results
  */
-async function toMatchSnapshotAsync (asyncReceived: unknown, message: string, inlineOptions?: InlineSnapshotOptions) {
+async function toMatchSnapshotAsync (asyncReceived: unknown, message: string, inlineOptions?: InlineSnapshotOptions, isNot?: boolean) {
     // Awaited first to also support any other thenable, e.g. an element command result
     const { element, elements, multiRemoteSelector, other } = await awaitElementOrArray(await asyncReceived)
 
     let received: unknown = other
     if (multiRemoteSelector) {
-        received = await getMultiRemoteOuterHTML(multiRemoteSelector)
+        const elementPerInstance = Object.fromEntries(
+            multiRemoteSelector.instances.map((instance) => [instance, getInstanceOrUndefined(multiRemoteSelector, instance)])
+        )
+        if (Object.values(elementPerInstance).some((el) => !el)) {
+            const existencePerInstance = Object.fromEntries(
+                Object.entries(elementPerInstance).map(([instance, el]) => [instance, Boolean(el)])
+            )
+            const errorMessage = enhanceErrorBe(
+                multiRemoteSelector,
+                existencePerInstance,
+                { isNot: false, isSome: false, verb: '', expectation: 'exist' },
+                {}
+            )
+            // Missing an element on an instance must fail even with `.not`, without writing a snapshot
+            return {
+                pass: Boolean(isNot),
+                message: () => errorMessage
+            }
+        }
+        received = await getMultiRemoteOuterHTML(
+            elementPerInstance as Record<string, WebdriverIO.Element>,
+            multiRemoteSelector.instances
+        )
     } else if (elements && isMultiRemoteElementArray(elements)) {
-        received = await getMultiRemoteOuterHTML(elements)
+        // An empty `MultiRemoteElementArray`, found on no instance
+        received = elements.length === 0
+            ? []
+            : await getMultiRemoteOuterHTML(
+                getElementsPerInstance(elements, elements.parent.instances),
+                elements.parent.instances
+            )
     } else if (elements) {
         // Array.from() to also snapshot an `ElementArray` as a plain array
         received = await Promise.all(Array.from(elements as WebdriverIO.Element[]).map(getOuterHTML))
@@ -138,7 +167,7 @@ async function toMatchSnapshotAsync (asyncReceived: unknown, message: string, in
  * @param message  optional message on failure
  * @returns matcher results
  */
-function toMatchSnapshotHelper(received: unknown, message: string, inlineOptions?: InlineSnapshotOptions) {
+function toMatchSnapshotHelper(received: unknown, message: string, inlineOptions?: InlineSnapshotOptions, isNot?: boolean) {
     const snapshotService = SnapshotService.initiate()
     if (!snapshotService.currentFilePath || !snapshotService.currentTestName) {
         throw new Error('Snapshot service is not initialized')
@@ -154,14 +183,14 @@ function toMatchSnapshotHelper(received: unknown, message: string, inlineOptions
             isElementsToSnapshot(received)
         )
     ) {
-        return toMatchSnapshotAsync(received, message, inlineOptions)
+        return toMatchSnapshotAsync(received, message, inlineOptions, isNot)
     }
 
     return toMatchSnapshotAssert(received, message, inlineOptions)
 }
 
-export function toMatchSnapshot(received: unknown, message: string) {
-    return toMatchSnapshotHelper(received, message)
+export function toMatchSnapshot(this: WdioMatcherContext, received: unknown, message: string) {
+    return toMatchSnapshotHelper(received, message, undefined, this?.isNot)
 }
 
 export function toMatchInlineSnapshot(this: WdioMatcherContext, received: unknown, inlineSnapshot: string, message: string) {
@@ -170,6 +199,7 @@ export function toMatchInlineSnapshot(this: WdioMatcherContext, received: unknow
      * through the `this` scope.
      */
     const browserErrorLine = this.errorStack
+    const isNot = this.isNot
 
     function __INLINE_SNAPSHOT__(inlineSnapshot: string, message: string) {
         /**
@@ -208,7 +238,7 @@ export function toMatchInlineSnapshot(this: WdioMatcherContext, received: unknow
         return toMatchSnapshotHelper(received, message, {
             inlineSnapshot,
             error
-        })
+        }, isNot)
     }
     return __INLINE_SNAPSHOT__(inlineSnapshot, message)
 }
