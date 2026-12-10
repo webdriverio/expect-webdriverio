@@ -2,6 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, expect, vi, afterEach } from 'vitest'
+import stripAnsi from 'strip-ansi'
 import type { Frameworks } from '@wdio/types'
 
 import { expect as expectExport, SnapshotService } from '../src/index.js'
@@ -87,6 +88,147 @@ test('snapshots the outerHTML shared by every instance of a multi-remote element
     vi.mocked(element.getInstance('firefox').getHTML).mockResolvedValue('<h1>Welcome</h1>')
 
     await expectExport(element).toMatchInlineSnapshot('"<h1>Welcome</h1>"')
+    await expectExport(element).not.toMatchInlineSnapshot('"<h1>Other</h1>"')
+    await service.after()
+})
+
+test('fails with a matcher message without writing a snapshot when a multi-remote element has no element on an instance', async () => {
+    await service.beforeTest({
+        title: 'multi-remote element with missing instance',
+        parent: 'parent',
+        file: path.join(__dirname, __filename),
+    } as Frameworks.Test)
+    process.env.WDIO_INTERNAL_TEST = 'true'
+
+    const element = createMultiRemoteElementMock({
+        browserA: browserFactory(),
+        browserB: browserFactory(),
+        browserC: browserFactory(),
+    }, 'header a')
+    const elementA = element.getInstance('browserA')
+    const elementC = element.getInstance('browserC')
+    vi.spyOn(element, 'getInstance').mockImplementation((instance) => {
+        if (instance === 'browserB') {
+            throw new Error('Multi-remote object has no instance named "browserB"')
+        }
+        return instance === 'browserA' ? elementA : elementC
+    })
+    const assertSpy = vi.spyOn(service.client, 'assert')
+
+    const expectedMessage = `\
+Expect multi-remote<browserA, browserB, browserC>.$(\`header a\`) to exist
+
+- Expected  - 1
++ Received  + 1
+
+  Multi-remote values {
+    "browserA": "exist",
+-   "browserB": "exist",
++   "browserB": "not exist",
+    "browserC": "exist",
+  }`
+
+    for (const subject of [element, Promise.resolve(element)]) {
+        const snapshotError = await expectExport(subject).toMatchSnapshot()
+            .then(() => undefined, (error: Error) => stripAnsi(error.message))
+        const inlineError = await expectExport(subject).toMatchInlineSnapshot('"x"')
+            .then(() => undefined, (error: Error) => stripAnsi(error.message))
+
+        expect(snapshotError).toEqual(expectedMessage)
+        expect(inlineError).toEqual(expectedMessage)
+    }
+
+    expect(elementA.getHTML).not.toHaveBeenCalled()
+    expect(elementC.getHTML).not.toHaveBeenCalled()
+    expect(assertSpy).not.toHaveBeenCalled()
+    await service.after()
+})
+
+test('fails even with .not without writing a snapshot when a multi-remote element has no element on an instance', async () => {
+    await service.beforeTest({
+        title: 'multi-remote element with missing instance and .not',
+        parent: 'parent',
+        file: path.join(__dirname, __filename),
+    } as Frameworks.Test)
+    process.env.WDIO_INTERNAL_TEST = 'true'
+
+    const element = createMultiRemoteElementMock({
+        browserA: browserFactory(),
+        browserB: browserFactory(),
+        browserC: browserFactory(),
+    }, 'header a')
+    const elementA = element.getInstance('browserA')
+    const elementC = element.getInstance('browserC')
+    vi.spyOn(element, 'getInstance').mockImplementation((instance) => {
+        if (instance === 'browserB') {
+            throw new Error('Multi-remote object has no instance named "browserB"')
+        }
+        return instance === 'browserA' ? elementA : elementC
+    })
+    const assertSpy = vi.spyOn(service.client, 'assert')
+
+    const expectedMessage = `\
+Expect multi-remote<browserA, browserB, browserC>.$(\`header a\`) to exist
+
+- Expected  - 1
++ Received  + 1
+
+  Multi-remote values {
+    "browserA": "exist",
+-   "browserB": "exist",
++   "browserB": "not exist",
+    "browserC": "exist",
+  }`
+
+    const snapshotError = await expectExport(element).not.toMatchSnapshot()
+        .then(() => undefined, (error: Error) => stripAnsi(error.message))
+    const inlineError = await expectExport(element).not.toMatchInlineSnapshot('"x"')
+        .then(() => undefined, (error: Error) => stripAnsi(error.message))
+
+    expect(snapshotError).toEqual(expectedMessage)
+    expect(inlineError).toEqual(expectedMessage)
+    expect(elementA.getHTML).not.toHaveBeenCalled()
+    expect(elementC.getHTML).not.toHaveBeenCalled()
+    expect(assertSpy).not.toHaveBeenCalled()
+    await service.after()
+})
+
+test('reports every missing instance when getInstance throws or returns undefined', async () => {
+    await service.beforeTest({
+        title: 'multi-remote element missing on every instance',
+        parent: 'parent',
+        file: path.join(__dirname, __filename),
+    } as Frameworks.Test)
+    process.env.WDIO_INTERNAL_TEST = 'true'
+
+    const element = createMultiRemoteElementMock({
+        chrome: browserFactory(),
+        firefox: browserFactory(),
+    }, 'header a')
+    vi.spyOn(element, 'getInstance').mockImplementation((instance) => {
+        if (instance === 'chrome') {
+            throw new Error('Multi-remote object has no instance named "chrome"')
+        }
+        return undefined as unknown as WebdriverIO.Element
+    })
+    const assertSpy = vi.spyOn(service.client, 'assert')
+
+    const snapshotError = await expectExport(element).toMatchSnapshot()
+        .then(() => undefined, (error: Error) => stripAnsi(error.message))
+
+    expect(snapshotError).toEqual(`\
+Expect multi-remote<chrome, firefox>.$(\`header a\`) to exist
+
+- Expected  - 2
++ Received  + 2
+
+  Multi-remote values {
+-   "chrome": "exist",
+-   "firefox": "exist",
++   "chrome": "not exist",
++   "firefox": "not exist",
+  }`)
+    expect(assertSpy).not.toHaveBeenCalled()
     await service.after()
 })
 
