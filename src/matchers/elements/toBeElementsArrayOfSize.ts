@@ -8,6 +8,7 @@ import { awaitElementArray, isMultiRemoteElementArray, isStrictlyElementArray } 
 import { getElementsPerInstance, hasSameInstanceNames, isMultiRemoteMatcher } from '../../util/multiRemoteUtils.js'
 import type { AssertionResult, CommandOptions, NumberMatcher as PublicNumberMatcher } from '../../publicTypes/options.js'
 import type { MultiRemoteValues } from '../../publicTypes/expectWebdriverIO.js'
+import { afterAssertion, beforeAssertion } from '../../util/assertionHooks.js'
 
 export async function toBeElementsArrayOfSize(
     received: WdioElementsMaybePromise,
@@ -32,7 +33,7 @@ export async function toBeElementsArrayOfSize(
 ) {
     const { expectation = 'elements array of size', verb = 'be', isNot, matcherName = 'toBeElementsArrayOfSize' } = this
 
-    await options.beforeAssertion?.({
+    await beforeAssertion({
         matcherName,
         expectedValue,
         options,
@@ -44,7 +45,7 @@ export async function toBeElementsArrayOfSize(
     const awaitedMultiRemote = other ?? elements
     if (isMultiRemoteElementArray(awaitedMultiRemote)) {
         const result = await multiRemoteElementsArrayOfSize(awaitedMultiRemote, expectedValue, options, { context: this, verb, expectation })
-        await options.afterAssertion?.({ matcherName, expectedValue, options, result })
+        await afterAssertion({ matcherName, expectedValue, options, result })
         return result
     }
 
@@ -83,7 +84,7 @@ export async function toBeElementsArrayOfSize(
         message: (): string => message
     }
 
-    await options.afterAssertion?.({
+    await afterAssertion({
         matcherName,
         expectedValue,
         options,

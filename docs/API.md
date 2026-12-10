@@ -197,6 +197,8 @@ export const config = {
 }
 ```
 
+The `beforeAssertion` and `afterAssertion` hooks set here also run for a matcher given its own options, e.g. `toHaveText('foo', { wait: 0 })`. A hook given to the matcher replaces the default one for that call.
+
 ### Matcher Options
 
 Every matcher can take several options that allows you to modify the assertion:
