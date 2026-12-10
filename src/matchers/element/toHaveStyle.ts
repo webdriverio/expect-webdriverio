@@ -15,6 +15,7 @@ import { isListMatcher } from '../../util/asymmetricMatcherUtil.js'
 import { isMultiRemoteMatcher } from '../../util/multiRemoteUtils.js'
 import { MatcherUsageError } from '../../util/matcherUsageError.js'
 import type { AsymmetricMatcher, MaybeOneOf } from '../../publicTypes/expectWebdriverIO.js'
+import { afterAssertion, beforeAssertion } from '../../util/assertionHooks.js'
 
 /** Each CSS value is a string value, as in `toHaveText` */
 type StyleRecord = { [key: string]: MaybeOneOf<string | RegExp | AsymmetricMatcher<string>> }
@@ -63,7 +64,7 @@ export async function toHaveStyle(
 ): Promise<AssertionResult> {
     const { expectation = 'style', verb = 'have', isNot, matcherName = 'toHaveStyle' } = this
 
-    await options.beforeAssertion?.({
+    await beforeAssertion({
         matcherName,
         expectedValue,
         options,
@@ -101,7 +102,7 @@ export async function toHaveStyle(
         message: (): string => message
     }
 
-    await options.afterAssertion?.({
+    await afterAssertion({
         matcherName,
         expectedValue,
         options,

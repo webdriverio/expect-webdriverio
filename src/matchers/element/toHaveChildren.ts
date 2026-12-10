@@ -11,6 +11,7 @@ import {
 import { fillSingleExpectedForElementArray } from '../../util/elementsUtil.js'
 import type { AssertionResult, CommandOptions, NumberMatcher as PublicNumberMatcher } from '../../publicTypes/options.js'
 import type { MaybeArray } from '../../publicTypes/expectWebdriverIO.js'
+import { afterAssertion, beforeAssertion } from '../../util/assertionHooks.js'
 
 async function condition(el: WebdriverIO.Element, expectedValue: NumberMatcher | undefined): Promise<CompareResult<number | null>> {
     const children = await el.$$('./*').getElements()
@@ -70,7 +71,7 @@ export async function toHaveChildren(
 ): Promise<AssertionResult> {
     const { expectation = 'children', verb = 'have', isNot, matcherName = 'toHaveChildren' } = this
 
-    await options.beforeAssertion?.({
+    await beforeAssertion({
         matcherName,
         expectedValue,
         options,
@@ -98,7 +99,7 @@ export async function toHaveChildren(
         message: (): string => message
     }
 
-    await options.afterAssertion?.({
+    await afterAssertion({
         matcherName,
         expectedValue,
         options,

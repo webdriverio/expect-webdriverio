@@ -18,6 +18,7 @@ import { isBrowsingContext } from '../util/multiRemoteUtils.js'
 import type { AssertionResult, CommandOptions, StringOptions, ToBeDisplayedOptions } from '../publicTypes/options.js'
 import type { ExpectedOf } from '../publicTypes/expectWebdriverIO.js'
 import type { AsymmetricMatcher, MaybeArrayOrMultiRemoteWithArrayValuesOrOneOf, MaybeArrayOrOneOf, MultiRemoteValuesOrOneOf } from '../publicTypes/expectWebdriverIO.js'
+import { afterAssertion, beforeAssertion } from '../util/assertionHooks.js'
 
 type StringExpected = MaybeArrayOrOneOf<ExpectedOf<'string'>>
 type ReadValue = (this: unknown, argument?: unknown) => Promise<unknown>
@@ -94,7 +95,7 @@ async function matchStringGetter(
     const allowObjectExpectedValue = isProperty && !descriptor.expectsString
     const { expectation = descriptor.expectation, verb = 'have', isNot, matcherName = name } = this
 
-    await options.beforeAssertion?.({
+    await beforeAssertion({
         matcherName,
         expectedValue: hookValue,
         options,
@@ -143,7 +144,7 @@ async function matchStringGetter(
         message: (): string => message
     }
 
-    await options.afterAssertion?.({
+    await afterAssertion({
         matcherName,
         expectedValue: hookValue,
         options,
@@ -240,7 +241,7 @@ async function matchBrowserStringGetter(
     const { showContextUrl, argumentInMessage, target } = descriptor
     const { expectation = descriptor.expectation, verb = 'have', isNot, matcherName = name } = this
 
-    await options.beforeAssertion?.({
+    await beforeAssertion({
         matcherName,
         expectedValue: hookValue,
         options,
@@ -277,7 +278,7 @@ async function matchBrowserStringGetter(
         message: () => message
     }
 
-    await options.afterAssertion?.({
+    await afterAssertion({
         matcherName,
         expectedValue: hookValue,
         options,
@@ -342,7 +343,7 @@ export const elementBooleanGetterMatcher = <Options extends CommandOptions>(name
         }
         const { matcherName = name } = this
 
-        await options.beforeAssertion?.({
+        await beforeAssertion({
             matcherName,
             options,
         })
@@ -359,7 +360,7 @@ export const elementBooleanGetterMatcher = <Options extends CommandOptions>(name
             return inverse ? !await state : await state === true
         }, displayOptions ? commandOptions : options)
 
-        await options.afterAssertion?.({
+        await afterAssertion({
             matcherName,
             options,
             result
@@ -388,7 +389,7 @@ export const elementNumberGetterMatcher = (name: keyof typeof elementNumberGette
     ): Promise<AssertionResult> {
         const { expectation = descriptor.expectation, verb = 'have', isNot, matcherName = name } = this
 
-        await options.beforeAssertion?.({
+        await beforeAssertion({
             matcherName,
             expectedValue,
             options,
@@ -424,7 +425,7 @@ export const elementNumberGetterMatcher = (name: keyof typeof elementNumberGette
             message: (): string => message
         }
 
-        await options.afterAssertion?.({
+        await afterAssertion({
             matcherName,
             expectedValue,
             options,

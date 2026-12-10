@@ -7,6 +7,7 @@ import type { CompareResult } from '../../util/executeCommand.js'
 import type { WdioMatcherContext } from '../../types.js'
 import type { AssertionResult, CommandOptions } from '../../publicTypes/options.js'
 import type { ExpectedOf } from '../../publicTypes/expectWebdriverIO.js'
+import { afterAssertion, beforeAssertion } from '../../util/assertionHooks.js'
 
 /**
  * The number of the windows and tabs of the session (`getWindowHandles()`), compared with a `NumberMatcher`, e.g.
@@ -22,7 +23,7 @@ export async function toHaveWindowCount(
 ): Promise<AssertionResult> {
     const { expectation = 'window count', verb = 'have', isNot, matcherName = 'toHaveWindowCount' } = this
 
-    await options.beforeAssertion?.({
+    await beforeAssertion({
         matcherName,
         expectedValue,
         options,
@@ -54,7 +55,7 @@ export async function toHaveWindowCount(
         message: (): string => message
     }
 
-    await options.afterAssertion?.({
+    await afterAssertion({
         matcherName,
         expectedValue,
         options,

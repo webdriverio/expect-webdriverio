@@ -8,6 +8,7 @@ import { formatMultiRemoteInstanceNames, labelMultiRemoteValues } from '../../ut
 import type { WdioMatcherContext, WdioMultiRemoteMockMaybePromise } from '../../types.js'
 import type { AssertionResult, CommandOptions } from '../../publicTypes/options.js'
 import type { MultiRemoteValues } from '../../publicTypes/expectWebdriverIO.js'
+import { afterAssertion, beforeAssertion } from '../../util/assertionHooks.js'
 
 const STR_LIMIT = 80
 const KEY_LIMIT = 12
@@ -55,7 +56,7 @@ export async function toBeRequestedWith(
 ) {
     const { expectation = 'called with', verb = 'be', isNot, matcherName = 'toBeRequestedWith' } = this
 
-    await options.beforeAssertion?.({
+    await beforeAssertion({
         matcherName,
         expectedValue,
         options,
@@ -125,7 +126,7 @@ export async function toBeRequestedWith(
         message: (): string => message
     }
 
-    await options.afterAssertion?.({
+    await afterAssertion({
         matcherName,
         expectedValue,
         options,
