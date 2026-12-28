@@ -1,6 +1,6 @@
 ## Framework Integration
 
-`expect-webdriverio` extends Jest's [`expect`](https://www.npmjs.com/package/expect) API with WebDriverIO-specific enhancements. It can be used standalone or within other testing environments.
+`expect-webdriverio` extends Jest's [`expect`](https://www.npmjs.com/package/expect) API with WebdriverIO-specific enhancements. It can be used standalone or within other testing environments.
 
 ### Compatibility
 
@@ -300,13 +300,13 @@ import { expect as wdioExpect } from 'expect-webdriverio'
 describe('My tests', async () => {
     it('should verify my browser to have the expected url', async () => {
         // Working Jasmine asymmetric matchers
-        await expectAsync(browser).toHaveUrl(jasmine.stringContaining('WebdriverIO'))
-        await expectAsync(browser).toHaveUrl(jasmine.stringMatching('/WebdriverIO/'))
+        await expectAsync(browser).toHaveUrl(jasmine.stringContaining('webdriver.io'))
+        await expectAsync(browser).toHaveUrl(jasmine.stringMatching(/webdriver\.io/))
         await expectAsync(browser).toHaveUrl(jasmine.any(String))
         await expectAsync(browser).toHaveUrl(jasmine.anything())
 
         // Working WDIO asymmetric matcher
-        await expectAsync(browser).toHaveUrl(wdioExpect.stringContaining('WebdriverIO'))
+        await expectAsync(browser).toHaveUrl(wdioExpect.stringContaining('webdriver.io'))
     })
 })
 ```
@@ -340,7 +340,7 @@ await expect($$('li')).toHaveText(jasmine.arrayWithExactContents(['Tea', 'Coffee
 
 #### Cucumber
 
-More details to come. In short, when paired with [`@wdio/cucumber-framework`](https://www.npmjs.com/package/@wdio/cucumber-framework), you can use WebDriverIO's `expect` library seamlessly within your Cucumber step definitions and [Gherkin-based](https://www.npmjs.com/package/@cucumber/gherkin) tests.
+More details to come. In short, when paired with [`@wdio/cucumber-framework`](https://www.npmjs.com/package/@wdio/cucumber-framework), you can use WebdriverIO's `expect` library seamlessly within your Cucumber step definitions and [Gherkin-based](https://www.npmjs.com/package/@cucumber/gherkin) tests.
 
 #### Browser Runner
 
