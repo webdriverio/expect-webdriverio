@@ -1,8 +1,9 @@
 import { test, expect, describe, afterEach, beforeEach, vi } from 'vitest'
 import { browser } from '@wdio/globals'
-import { setDefaultOptions } from '../src/index.js'
+import { expect as wdioExpect, setDefaultOptions } from '../src/index.js'
 import { DEFAULT_OPTIONS, DEFAULT_OPTIONS_TO_BE_DISPLAYED } from '../src/constants.js'
 import { toHaveTitle } from '../src/matchers/browser/toHaveTitle.js'
+import { elementArrayFactory, elementFactory, setWdioKind } from './__mocks__/@wdio/globals.js'
 
 vi.mock('@wdio/globals')
 
@@ -83,5 +84,45 @@ describe('Default Options', () => {
         })
     })
 
-})
+    // A runner sets the hooks globally: a matcher given its own options, e.g. `{ wait: 0 }`, must still call them
+    describe('a matcher with its own options calls the global hooks', () => {
+        const beforeAssertion = vi.fn()
+        const afterAssertion = vi.fn()
+        const networkMock = () => setWdioKind({ calls: [] }, 'mock') as unknown as WebdriverIO.Mock
 
+        beforeEach(() => {
+            setDefaultOptions({ beforeAssertion, afterAssertion })
+        })
+
+        afterEach(() => {
+            beforeAssertion.mockReset()
+            afterAssertion.mockReset()
+        })
+
+        test.each([
+            { matcherName: 'toHaveTitle', subject: () => browser, args: ['Example Domain'] },
+            { matcherName: 'toHaveWindowCount', subject: () => browser, args: [1] },
+            { matcherName: 'toHaveText', subject: () => elementFactory('sel'), args: ['Valid Text'] },
+            { matcherName: 'toHaveAttribute', subject: () => elementFactory('sel'), args: ['title', 'x'] },
+            { matcherName: 'toBeDisplayed', subject: () => elementFactory('sel'), args: [] },
+            { matcherName: 'toExist', subject: () => elementFactory('sel'), args: [] },
+            { matcherName: 'toHaveWidth', subject: () => elementFactory('sel'), args: [50] },
+            { matcherName: 'toHaveStyle', subject: () => elementFactory('sel'), args: [{ color: 'colorValue' }] },
+            { matcherName: 'toHaveChildren', subject: () => elementFactory('sel'), args: [1] },
+            { matcherName: 'toBeElementsArrayOfSize', subject: () => elementArrayFactory('sel', 2), args: [2] },
+            { matcherName: 'toBeRequested', subject: networkMock, args: [] },
+            { matcherName: 'toBeRequestedTimes', subject: networkMock, args: [0] },
+            { matcherName: 'toBeRequestedWith', subject: networkMock, args: [{ method: 'GET' }] },
+        ])('$matcherName', async ({ matcherName, subject, args }) => {
+            const assertion = wdioExpect(subject()) as unknown as Record<string, (...args: unknown[]) => Promise<void>>
+
+            await assertion[matcherName](...args, { wait: 0 }).catch(() => {})
+
+            expect(beforeAssertion).toHaveBeenCalledOnce()
+            expect(beforeAssertion.mock.calls[0][0]).toMatchObject({ matcherName, options: { wait: 0 } })
+            expect(afterAssertion).toHaveBeenCalledOnce()
+            expect(afterAssertion.mock.calls[0][0]).toMatchObject({ matcherName, options: { wait: 0 } })
+        })
+    })
+
+})

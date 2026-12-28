@@ -25,6 +25,23 @@ describe('Global Options', () => {
         expect(duration).toBeLessThan(500)
     })
 
+    it('should run the global hooks for a matcher given its own options', async () => {
+        const { beforeAssertion, afterAssertion } = getDefaultOptions()
+        const hooks: string[] = []
+        setDefaultOptions({
+            beforeAssertion: async (params) => { hooks.push(`before ${params.matcherName}`); await beforeAssertion?.(params) },
+            afterAssertion: async (params) => { hooks.push(`after ${params.matcherName}`); await afterAssertion?.(params) },
+        })
+
+        try {
+            await expect($('body')).toExist({ wait: 0 })
+        } finally {
+            setDefaultOptions({ beforeAssertion, afterAssertion })
+        }
+
+        expect(hooks).toEqual(['before toExist', 'after toExist'])
+    })
+
     after(() => {
         setDefaultOptions({ wait: defaultWait })
     })

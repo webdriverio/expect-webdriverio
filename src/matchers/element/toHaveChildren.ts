@@ -1,4 +1,3 @@
-import { DEFAULT_OPTIONS } from '../../constants.js'
 import type { WdioElementMaybePromise, MaybeSomeWdioElementOrArrayMaybePromiseOrMultiRemoteElements, WdioElementsMaybePromise, WdioMultiRemoteElements, WdioMatcherContext } from '../../types.js'
 import type { CompareResult } from '../../util/executeCommand.js'
 import { executeCommandWithStrategy } from '../../util/executeCommand.js'
@@ -11,6 +10,7 @@ import {
 import { fillSingleExpectedForElementArray } from '../../util/elementsUtil.js'
 import type { AssertionResult, CommandOptions, NumberMatcher as PublicNumberMatcher } from '../../publicTypes/options.js'
 import type { MaybeArray } from '../../publicTypes/expectWebdriverIO.js'
+import { withDefaultOptions } from '../../util/commandOptionsUtils.js'
 
 async function condition(el: WebdriverIO.Element, expectedValue: NumberMatcher | undefined): Promise<CompareResult<number | null>> {
     const children = await el.$$('./*').getElements()
@@ -66,9 +66,11 @@ export async function toHaveChildren(
     this: WdioMatcherContext,
     received: MaybeSomeWdioElementOrArrayMaybePromiseOrMultiRemoteElements,
     expectedValue?: MaybeArray<number | PublicNumberMatcher> | ExpectWebdriverIO.MultiRemotePartialMatcher<MaybeArray<number | PublicNumberMatcher>>,
-    options: CommandOptions = DEFAULT_OPTIONS
+    options: CommandOptions = {}
 ): Promise<AssertionResult> {
     const { expectation = 'children', verb = 'have', isNot, matcherName = 'toHaveChildren' } = this
+
+    options = withDefaultOptions(options)
 
     await options.beforeAssertion?.({
         matcherName,

@@ -8,6 +8,7 @@ import stripAnsi from 'strip-ansi'
 import { multiRemote } from '../../../src/api/index.js'
 import { browserFactory, createMultiRemoteElementArrayMock, createMultiRemoteElementMock } from '../../__mocks__/@wdio/globals.js'
 import { mockMultiRemoteElementsCommand, mockMultiRemoteInstanceCommand } from '../../__fixtures__/utils.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 vi.mock('@wdio/globals')
 
 describe(toHaveId, () => {
@@ -49,13 +50,13 @@ describe(toHaveId, () => {
                 expect(beforeAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveId',
                     expectedValue: 'an attribute',
-                    options: { beforeAssertion, afterAssertion, wait: 1 }
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 1 }
                 })
                 expect(result.pass).toBe(false)
                 expect(afterAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveId',
                     expectedValue: 'an attribute',
-                    options: { beforeAssertion, afterAssertion, wait: 1 },
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 1 },
                     result
                 })
 

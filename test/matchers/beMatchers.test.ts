@@ -92,11 +92,11 @@ describe('be* matchers', () => {
                     // Aliases (e.g. `toBeExisting`, `toBeChecked`) report their own name, not the matcher they delegate to
                     expect(beforeAssertion).toHaveBeenCalledWith({
                         matcherName: matcherFn.name,
-                        options: { beforeAssertion, afterAssertion, wait: 125, interval: 50 }
+                        options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 125, interval: 50 }
                     })
                     expect(afterAssertion).toHaveBeenCalledWith({
                         matcherName: matcherFn.name,
-                        options: { beforeAssertion, afterAssertion, wait: 125, interval: 50 },
+                        options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 125, interval: 50 },
                         result
                     })
                 })
@@ -212,20 +212,21 @@ Received: "not ${lastMatcherWords(matcherFn.name)}"`)
 
                     expect(executeCommandBe).toHaveBeenCalledExactlyOnceWith(elements, expect.any(Function),
                         {
+                            ...DEFAULT_OPTIONS,
                             afterAssertion,
                             beforeAssertion,
                             wait: 500
                         },
                     )
-                    expect(waitUntil).toHaveBeenCalledExactlyOnceWith(expect.any(Function), undefined, { wait: 500, interval: undefined })
+                    expect(waitUntil).toHaveBeenCalledExactlyOnceWith(expect.any(Function), undefined, { wait: 500, interval: DEFAULT_OPTIONS.interval })
                     expect(result.pass).toEqual(true)
                     expect(beforeAssertion).toHaveBeenCalledWith({
                         matcherName: matcherFn.name,
-                        options: { beforeAssertion, afterAssertion, wait: 500 }
+                        options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 }
                     })
                     expect(afterAssertion).toHaveBeenCalledWith({
                         matcherName: matcherFn.name,
-                        options: { beforeAssertion, afterAssertion, wait: 500 },
+                        options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 },
                         result
                     })
                 })
@@ -246,7 +247,7 @@ Received: "not ${lastMatcherWords(matcherFn.name)}"`)
                     for (const element of elements) {
                         expect(element[elementFnName]).toHaveBeenCalledOnce()
                     }
-                    expect(waitUntil).toHaveBeenCalledExactlyOnceWith(expect.any(Function), undefined, { wait: undefined, interval: 99 })
+                    expect(waitUntil).toHaveBeenCalledExactlyOnceWith(expect.any(Function), undefined, { wait: DEFAULT_OPTIONS.wait, interval: 99 })
                     expect(result.pass).toBe(true)
                 })
 

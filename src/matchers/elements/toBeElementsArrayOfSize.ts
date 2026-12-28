@@ -1,6 +1,5 @@
 import { waitUntil, enhanceError, } from '../../utils.js'
 import { refetchElements, synchronizeElementArray, syncronizeElements } from '../../util/refetchElements.js'
-import { DEFAULT_OPTIONS } from '../../constants.js'
 import type { WdioElementsMaybePromise, WdioMatcherContext } from '../../types.js'
 import type { NumberMatcher } from '../../util/numberOptionsUtil.js'
 import { validateNumberMatcher } from '../../util/numberOptionsUtil.js'
@@ -8,6 +7,7 @@ import { awaitElementArray, isMultiRemoteElementArray, isStrictlyElementArray } 
 import { getElementsPerInstance, hasSameInstanceNames, isMultiRemoteMatcher } from '../../util/multiRemoteUtils.js'
 import type { AssertionResult, CommandOptions, NumberMatcher as PublicNumberMatcher } from '../../publicTypes/options.js'
 import type { MultiRemoteValues } from '../../publicTypes/expectWebdriverIO.js'
+import { withDefaultOptions } from '../../util/commandOptionsUtils.js'
 
 export async function toBeElementsArrayOfSize(
     received: WdioElementsMaybePromise,
@@ -28,9 +28,11 @@ export async function toBeElementsArrayOfSize(
     this: WdioMatcherContext,
     received: WdioElementsMaybePromise | WebdriverIO.MultiRemoteElementArray | Promise<WebdriverIO.MultiRemoteElementArray>,
     expectedValue: number | PublicNumberMatcher | ExpectWebdriverIO.MultiRemotePartialMatcher<number | PublicNumberMatcher>,
-    options: CommandOptions = DEFAULT_OPTIONS
+    options: CommandOptions = {}
 ) {
     const { expectation = 'elements array of size', verb = 'be', isNot, matcherName = 'toBeElementsArrayOfSize' } = this
+
+    options = withDefaultOptions(options)
 
     await options.beforeAssertion?.({
         matcherName,

@@ -8,6 +8,7 @@ import { browserFactory, createMultiRemoteElementArrayMock, createMultiRemoteEle
 import { multiRemote } from '../../../src/api/index.js'
 import { waitUntil } from '../../../src/utils.js'
 import { expect as wdioExpect } from '../../../src/index.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -41,18 +42,18 @@ describe(toHaveSize, async () => {
 
             const result = await thisContext.toHaveSize(el, expectedValue, { beforeAssertion, afterAssertion, wait: 500 })
 
-            expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 500, interval: undefined })
+            expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 500, interval: DEFAULT_OPTIONS.interval })
             expect(result.pass).toBe(true)
             expect(el.getSize).toHaveBeenCalledTimes(1)
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveSize',
                 expectedValue: expectedValue,
-                options: { beforeAssertion, afterAssertion, wait: 500 }
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveSize',
                 expectedValue: expectedValue,
-                options: { beforeAssertion, afterAssertion, wait: 500 },
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 },
                 result
             })
         })
@@ -193,12 +194,12 @@ Received: {"height": 32, "width": 32}`
                 expect(beforeAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveSize',
                     expectedValue: expectedValue,
-                    options: { beforeAssertion, afterAssertion }
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion }
                 })
                 expect(afterAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveSize',
                     expectedValue: expectedValue,
-                    options: { beforeAssertion, afterAssertion },
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion },
                     result
                 })
             })
@@ -289,12 +290,12 @@ Received      : [{"height": 32, "width": 32}, {"height": 32, "width": 32}]`
                 expect(beforeAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveSize',
                     expectedValue: expectedSizes,
-                    options: { beforeAssertion, afterAssertion }
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion }
                 })
                 expect(afterAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveSize',
                     expectedValue: expectedSizes,
-                    options: { beforeAssertion, afterAssertion },
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion },
                     result
                 })
             })

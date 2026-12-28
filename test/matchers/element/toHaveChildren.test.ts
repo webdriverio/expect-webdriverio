@@ -6,6 +6,7 @@ import { chainableElementArrayFactory, browserFactory, createMultiRemoteElementM
 import stripAnsi from 'strip-ansi'
 import { multiRemote } from '../../../src/api/index.js'
 import { waitUntil } from '../../../src/util/waitUntil.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -54,13 +55,13 @@ describe(toHaveChildren, () => {
             expect(result.pass).toBe(true)
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveChildren',
-                options: { beforeAssertion, afterAssertion, wait: 0, interval: 5 },
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0, interval: 5 },
                 expectedValue: { eq: 2 }
 
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveChildren',
-                options: { beforeAssertion, afterAssertion, wait: 0, interval: 5 },
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0, interval: 5 },
                 result,
                 expectedValue: { eq: 2 }
             })
@@ -180,12 +181,12 @@ Received      : 2`
                 expect(beforeAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveChildren',
                     expectedValue: { gte: 1 },
-                    options: { wait: 0, interval: 5, beforeAssertion, afterAssertion }
+                    options: { ...DEFAULT_OPTIONS, wait: 0, interval: 5, beforeAssertion, afterAssertion }
                 })
                 expect(afterAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveChildren',
                     expectedValue: { gte: 1 },
-                    options: { wait: 0, interval: 5, beforeAssertion, afterAssertion },
+                    options: { ...DEFAULT_OPTIONS, wait: 0, interval: 5, beforeAssertion, afterAssertion },
                     result
                 })
             })
@@ -200,13 +201,13 @@ Received      : 2`
                 expect(result.pass).toBe(true)
                 expect(beforeAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveChildren',
-                    options: { beforeAssertion, afterAssertion, wait: 0, interval: 5 },
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0, interval: 5 },
                     expectedValue: { eq: 2 }
 
                 })
                 expect(afterAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveChildren',
-                    options: { beforeAssertion, afterAssertion, wait: 0, interval: 5 },
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0, interval: 5 },
                     result,
                     expectedValue: { eq: 2 }
                 })

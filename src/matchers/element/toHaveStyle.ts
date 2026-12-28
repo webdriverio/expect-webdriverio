@@ -1,4 +1,3 @@
-import { DEFAULT_OPTIONS } from '../../constants.js'
 import type { MaybeArray, WdioElementMaybePromise, MaybeSomeWdioElementOrArrayMaybePromiseOrMultiRemoteElements, WdioElementsMaybePromise, WdioMultiRemoteElements, WdioMatcherContext } from '../../types.js'
 import type { CompareResult } from '../../util/executeCommand.js'
 import { executeCommandWithStrategy } from '../../util/executeCommand.js'
@@ -15,6 +14,7 @@ import { isListMatcher } from '../../util/asymmetricMatcherUtil.js'
 import { isMultiRemoteMatcher } from '../../util/multiRemoteUtils.js'
 import { MatcherUsageError } from '../../util/matcherUsageError.js'
 import type { AsymmetricMatcher, MaybeOneOf } from '../../publicTypes/expectWebdriverIO.js'
+import { withDefaultOptions } from '../../util/commandOptionsUtils.js'
 
 /** Each CSS value is a string value, as in `toHaveText` */
 type StyleRecord = { [key: string]: MaybeOneOf<string | RegExp | AsymmetricMatcher<string>> }
@@ -59,9 +59,11 @@ export async function toHaveStyle(
     this: WdioMatcherContext,
     received: MaybeSomeWdioElementOrArrayMaybePromiseOrMultiRemoteElements,
     expectedValue: MaybeArray<StyleRecord> | ExpectWebdriverIO.MultiRemotePartialMatcher<MaybeArray<StyleRecord>>,
-    options: StringOptions = DEFAULT_OPTIONS
+    options: StringOptions = {}
 ): Promise<AssertionResult> {
     const { expectation = 'style', verb = 'have', isNot, matcherName = 'toHaveStyle' } = this
+
+    options = withDefaultOptions(options)
 
     await options.beforeAssertion?.({
         matcherName,

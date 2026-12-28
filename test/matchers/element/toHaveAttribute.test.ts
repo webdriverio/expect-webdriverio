@@ -9,6 +9,7 @@ import { expect as wdioExpect } from '../../../src/index.js'
 import { multiRemote } from '../../../src/api/index.js'
 import { browserFactory, createMultiRemoteElementArrayMock, createMultiRemoteElementMock } from '../../__mocks__/@wdio/globals.js'
 import { mockMultiRemoteElementsCommand, mockMultiRemoteInstanceCommand } from '../../__fixtures__/utils.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 vi.mock('@wdio/globals')
 
 describe(toHaveAttribute, () => {
@@ -40,12 +41,12 @@ describe(toHaveAttribute, () => {
                 expect(beforeAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveAttribute',
                     expectedValue: ['attribute_name', 'Anything'],
-                    options: { beforeAssertion, afterAssertion, wait: 3, interval: 3 }
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 3, interval: 3 }
                 })
                 expect(afterAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveAttribute',
                     expectedValue: ['attribute_name', 'Anything'],
-                    options: { beforeAssertion, afterAssertion, wait: 3, interval: 3 },
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 3, interval: 3 },
                     result
                 })
             })
@@ -245,12 +246,12 @@ Received: undefined`)
                 expect(beforeAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveAttribute',
                     expectedValue: ['attribute_name', 'Anything'],
-                    options: { beforeAssertion, afterAssertion }
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion }
                 })
                 expect(afterAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveAttribute',
                     expectedValue: ['attribute_name', 'Anything'],
-                    options: { beforeAssertion, afterAssertion },
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion },
                     result
                 })
             })

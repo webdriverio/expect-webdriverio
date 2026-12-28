@@ -5,6 +5,7 @@ import stripAnsi from 'strip-ansi'
 import { executeCommandBe, waitUntil } from '../../../src/utils.js'
 import { browserFactory, createMultiRemoteElementArrayMock, createMultiRemoteElementMock } from '../../__mocks__/@wdio/globals.js'
 import { mockMultiRemoteInstanceCommand } from '../../__fixtures__/utils.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -39,16 +40,16 @@ describe(toBeDisabled, () => {
 
             const result = await thisContext.toBeDisabled(el, { beforeAssertion, afterAssertion, wait: 500 })
 
-            expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 500, interval: undefined })
+            expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 500, interval: DEFAULT_OPTIONS.interval })
             expect(result.pass).toBe(true)
             expect(el.isEnabled).toHaveBeenCalledTimes(2)
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toBeDisabled',
-                options: { beforeAssertion, afterAssertion, wait: 500 }
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toBeDisabled',
-                options: { beforeAssertion, afterAssertion, wait: 500 },
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 },
                 result
             })
         })
@@ -151,21 +152,22 @@ Received: "disabled"`)
 
             expect(executeCommandBe).toHaveBeenCalledExactlyOnceWith(elements, expect.any(Function),
                 {
+                    ...DEFAULT_OPTIONS,
                     afterAssertion,
                     beforeAssertion,
                     wait: 30,
                 },
             )
-            expect(waitUntil).toHaveBeenCalledExactlyOnceWith(expect.any(Function), undefined, { wait: 30, interval: undefined })
+            expect(waitUntil).toHaveBeenCalledExactlyOnceWith(expect.any(Function), undefined, { wait: 30, interval: DEFAULT_OPTIONS.interval })
 
             expect(result.pass).toBe(true)
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toBeDisabled',
-                options: { beforeAssertion, afterAssertion, wait: 30 }
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 30 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toBeDisabled',
-                options: { beforeAssertion, afterAssertion, wait: 30 },
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 30 },
                 result
             })
         })
@@ -265,7 +267,7 @@ Expect $$(\`sel\`) not to be disabled
 
             expect(waitUntil).toHaveBeenCalledExactlyOnceWith(expect.any(Function), true, {
                 wait: 500,
-                interval: undefined,
+                interval: DEFAULT_OPTIONS.interval,
             })
             expect(elements[0].isEnabled).toHaveBeenCalledTimes(3)
             expect(elements[1].isEnabled).toHaveBeenCalledTimes(3)

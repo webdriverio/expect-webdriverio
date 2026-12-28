@@ -9,6 +9,7 @@ import { expect as wdioExpect } from '../../../src/index.js'
 import { refreshElementArray } from '../../../src/util/refetchElements.js'
 import { some } from '../../../src/api/index.js'
 import { jasmine } from '../../__fixtures__/jasmine.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -124,8 +125,8 @@ Received:                                "  Hello World  " (compared as "hello t
 
                     expect(result.pass).toBe(pass)
                     expect(Date.now()).toBe(start)
-                    expect(beforeAssertion).toHaveBeenCalledExactlyOnceWith({ matcherName: 'toHaveText', expectedValue: matcher, options: assertionOptions })
-                    expect(afterAssertion).toHaveBeenCalledExactlyOnceWith({ matcherName: 'toHaveText', expectedValue: matcher, options: assertionOptions, result })
+                    expect(beforeAssertion).toHaveBeenCalledExactlyOnceWith({ matcherName: 'toHaveText', expectedValue: matcher, options: { ...DEFAULT_OPTIONS, ...assertionOptions, wait: wait ?? DEFAULT_OPTIONS.wait } })
+                    expect(afterAssertion).toHaveBeenCalledExactlyOnceWith({ matcherName: 'toHaveText', expectedValue: matcher, options: { ...DEFAULT_OPTIONS, ...assertionOptions, wait: wait ?? DEFAULT_OPTIONS.wait }, result })
                 }
             }
         })
@@ -199,8 +200,8 @@ Received:                                "  Hello World  " (compared as "hello t
             expect(message.match(/ArrayContaining/g)).toHaveLength(1)
             expect(message).toContain('Missing')
             expect(message).toContain('Remember me')
-            expect(beforeAssertion).toHaveBeenCalledWith({ matcherName: 'toHaveText', expectedValue: matcher, options: assertionOptions })
-            expect(afterAssertion).toHaveBeenCalledWith({ matcherName: 'toHaveText', expectedValue: matcher, options: assertionOptions, result })
+            expect(beforeAssertion).toHaveBeenCalledWith({ matcherName: 'toHaveText', expectedValue: matcher, options: { ...DEFAULT_OPTIONS, ...assertionOptions } })
+            expect(afterAssertion).toHaveBeenCalledWith({ matcherName: 'toHaveText', expectedValue: matcher, options: { ...DEFAULT_OPTIONS, ...assertionOptions }, result })
         })
 
         test.each([
@@ -353,12 +354,12 @@ Received:                                "  Hello World  " (compared as "hello t
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveText',
                 expectedValue: 'WebdriverIO',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion }
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveText',
                 expectedValue: 'WebdriverIO',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion },
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion },
                 result
             })
         })
@@ -375,7 +376,7 @@ Received:                                "  Hello World  " (compared as "hello t
 
             const result = await thisContext.toHaveText(el, 'WebdriverIO', { wait: 0 })
 
-            expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 0, interval: undefined })
+            expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 0, interval: DEFAULT_OPTIONS.interval })
             expect(result.pass).toBe(true)
         })
 

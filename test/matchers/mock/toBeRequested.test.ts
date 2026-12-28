@@ -5,6 +5,7 @@ import type { Matches, Mock } from 'webdriverio'
 import { toBeRequested } from '../../../src/matchers/mock/toBeRequested.js'
 import stripAnsi from 'strip-ansi'
 import { multiRemoteMockFactory, setWdioKind } from '../../__mocks__/@wdio/globals.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 class TestMock implements Mock {
@@ -62,12 +63,12 @@ describe(toBeRequested, () => {
         expect(beforeAssertion).toHaveBeenCalledWith({
             matcherName: 'toBeRequested',
             expectedValue: { gte: 1 },
-            options: { beforeAssertion, afterAssertion, wait: 500 }
+            options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 }
         })
         expect(afterAssertion).toHaveBeenCalledWith({
             matcherName: 'toBeRequested',
             expectedValue: { gte: 1 },
-            options: { beforeAssertion, afterAssertion, wait: 500 },
+            options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 },
             result: result2
         })
     })

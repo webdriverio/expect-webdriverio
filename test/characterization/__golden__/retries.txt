@@ -512,15 +512,15 @@ time: 400 ms
 
 ### toBeDisplayed | $() | right on the 3rd try | wait 1000, interval 100
 result: passes
-before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait]
-after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait] pass=true
+before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport]
+after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport] pass=true
 getter calls: [{"contentVisibilityAuto": true, "opacityProperty": true, "visibilityProperty": true, "withinViewport": false}] x3
 time: 200 ms
 
 ### toBeDisplayed | $() | always wrong | wait 300, interval 100
 result: fails
-before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait]
-after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait] pass=false
+before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport]
+after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport] pass=false
 getter calls: [{"contentVisibilityAuto": true, "opacityProperty": true, "visibilityProperty": true, "withinViewport": false}] x4
 message:
   Expect $(`sel`) to be displayed
@@ -531,15 +531,15 @@ time: 400 ms
 
 ### toBeDisplayed | $() | .not, right on the 3rd try | wait 1000, interval 100
 result: passes
-before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait]
-after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait] pass=false
+before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport]
+after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport] pass=false
 getter calls: [{"contentVisibilityAuto": true, "opacityProperty": true, "visibilityProperty": true, "withinViewport": false}] x3
 time: 200 ms
 
 ### toBeDisplayed | $() | .not, always wrong | wait 300, interval 100
 result: fails
-before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait]
-after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait] pass=true
+before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport]
+after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport] pass=true
 getter calls: [{"contentVisibilityAuto": true, "opacityProperty": true, "visibilityProperty": true, "withinViewport": false}] x4
 message:
   Expect $(`sel`) not to be displayed
@@ -550,15 +550,15 @@ time: 400 ms
 
 ### toBeDisplayed | $$() | right on the 3rd try | wait 1000, interval 100
 result: passes
-before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait]
-after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait] pass=true
+before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport]
+after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport] pass=true
 getter calls: [{"contentVisibilityAuto": true, "opacityProperty": true, "visibilityProperty": true, "withinViewport": false}] x6
 time: 200 ms
 
 ### toBeDisplayed | $$() | always wrong | wait 300, interval 100
 result: fails
-before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait]
-after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait] pass=false
+before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport]
+after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport] pass=false
 getter calls: [{"contentVisibilityAuto": true, "opacityProperty": true, "visibilityProperty": true, "withinViewport": false}] x8
 message:
   Expect $$(`sel`) to be displayed
@@ -576,15 +576,15 @@ time: 400 ms
 
 ### toBeDisplayed | $$() | .not, right on the 3rd try | wait 1000, interval 100
 result: passes
-before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait]
-after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait] pass=false
+before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport]
+after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport] pass=false
 getter calls: [{"contentVisibilityAuto": true, "opacityProperty": true, "visibilityProperty": true, "withinViewport": false}] x6
 time: 200 ms
 
 ### toBeDisplayed | $$() | .not, always wrong | wait 300, interval 100
 result: fails
-before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait]
-after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait] pass=true
+before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport]
+after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport] pass=true
 getter calls: [{"contentVisibilityAuto": true, "opacityProperty": true, "visibilityProperty": true, "withinViewport": false}] x8
 message:
   Expect $$(`sel`) not to be displayed
@@ -602,15 +602,15 @@ time: 400 ms
 
 ### toBeDisplayed | multi-remote $() | right on the 3rd try | wait 1000, interval 100
 result: passes
-before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait]
-after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait] pass=true
+before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport]
+after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport] pass=true
 getter calls: [{"contentVisibilityAuto": true, "opacityProperty": true, "visibilityProperty": true, "withinViewport": false}] x6
 time: 200 ms
 
 ### toBeDisplayed | multi-remote $() | always wrong | wait 300, interval 100
 result: fails
-before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait]
-after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait] pass=false
+before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport]
+after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport] pass=false
 getter calls: [{"contentVisibilityAuto": true, "opacityProperty": true, "visibilityProperty": true, "withinViewport": false}] x8
 message:
   Expect multi-remote<chrome, firefox>.$(`sel`) to be displayed
@@ -628,15 +628,15 @@ time: 400 ms
 
 ### toBeDisplayed | multi-remote $() | .not, right on the 3rd try | wait 1000, interval 100
 result: passes
-before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait]
-after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait] pass=false
+before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport]
+after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport] pass=false
 getter calls: [{"contentVisibilityAuto": true, "opacityProperty": true, "visibilityProperty": true, "withinViewport": false}] x6
 time: 200 ms
 
 ### toBeDisplayed | multi-remote $() | .not, always wrong | wait 300, interval 100
 result: fails
-before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait]
-after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,interval,wait] pass=true
+before: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport]
+after: toBeDisplayed expected=undefined options=[afterAssertion,beforeAssertion,contentVisibilityAuto,interval,opacityProperty,visibilityProperty,wait,withinViewport] pass=true
 getter calls: [{"contentVisibilityAuto": true, "opacityProperty": true, "visibilityProperty": true, "withinViewport": false}] x8
 message:
   Expect multi-remote<chrome, firefox>.$(`sel`) not to be displayed

@@ -4,6 +4,7 @@ import { browser, multiRemoteBrowser } from '@wdio/globals'
 import { toHaveClipboardText } from '../../../src/matchers/browser/toHaveClipboardText'
 import { browserFactory, browsingContextFactory } from '../../__mocks__/@wdio/globals'
 import stripAnsi from 'strip-ansi'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -42,12 +43,12 @@ describe(toHaveClipboardText, () => {
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveClipboardText',
                 expectedValue: 'some ClipBoard text',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion }
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveClipboardText',
                 expectedValue: 'some ClipBoard text',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion },
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion },
                 result
             })
         })
@@ -100,12 +101,12 @@ Received: "actual text"`
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveClipboardText',
                 expectedValue: 'some other clipboard text',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion }
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveClipboardText',
                 expectedValue: 'some other clipboard text',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion },
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion },
                 result
             })
         })
@@ -140,12 +141,12 @@ Received      : "actual text"`
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveClipboardText',
                 expectedValue: 'some ClipBoard text',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion }
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveClipboardText',
                 expectedValue: 'some ClipBoard text',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion },
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion },
                 result
             })
         })

@@ -6,6 +6,7 @@ import { jasmine } from '../../__fixtures__/jasmine.js'
 import stripAnsi from 'strip-ansi'
 import { multiRemoteMockFactory, setWdioKind } from '../../__mocks__/@wdio/globals.js'
 import { multiRemote } from '../../../src/api/index.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -147,12 +148,12 @@ describe(toBeRequestedWith, () => {
         expect(beforeAssertion).toHaveBeenCalledWith({
             matcherName: 'toBeRequestedWith',
             expectedValue: params,
-            options: { beforeAssertion, afterAssertion, wait: 500 },
+            options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 },
         })
         expect(afterAssertion).toHaveBeenCalledWith({
             matcherName: 'toBeRequestedWith',
             expectedValue: params,
-            options: { beforeAssertion, afterAssertion, wait: 500 },
+            options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 },
             result
         })
     })

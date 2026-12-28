@@ -8,6 +8,7 @@ import stripAnsi from 'strip-ansi'
 import { waitUntil } from '../../../src/utils.js'
 import { browserFactory, createMultiRemoteElementMock } from '../../__mocks__/@wdio/globals.js'
 import { multiRemote } from '../../../src/api/index.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -35,16 +36,16 @@ describe(toHaveValue, () => {
                 const result = await thisContext.toHaveValue(el, 'This is an example value', { wait: 0, beforeAssertion, afterAssertion })
 
                 expect(result.pass).toBe(true)
-                expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 0, interval: undefined })
+                expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 0, interval: DEFAULT_OPTIONS.interval })
                 expect(beforeAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveValue',
                     expectedValue: 'This is an example value',
-                    options: { beforeAssertion, afterAssertion, wait: 0 }
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0 }
                 })
                 expect(afterAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveValue',
                     expectedValue: 'This is an example value',
-                    options: { beforeAssertion, afterAssertion, wait: 0 },
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0 },
                     result
                 })
             })

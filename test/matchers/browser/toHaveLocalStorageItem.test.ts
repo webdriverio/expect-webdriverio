@@ -4,6 +4,7 @@ import { toHaveLocalStorageItem } from '../../../src/matchers/browser/toHaveLoca
 import stripAnsi from 'strip-ansi'
 import  { expect as wdioExpect } from '../../../src/index.js'
 import { browserFactory, browsingContextFactory } from '../../__mocks__/@wdio/globals.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -41,13 +42,13 @@ describe(toHaveLocalStorageItem, () => {
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveLocalStorageItem',
                 expectedValue: ['someLocalStorageKey', 'someLocalStorageValue'],
-                options: { ignoreCase: true, beforeAssertion, afterAssertion }
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion }
             })
 
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveLocalStorageItem',
                 expectedValue: ['someLocalStorageKey', 'someLocalStorageValue'],
-                options: { ignoreCase: true, beforeAssertion, afterAssertion },
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion },
                 result
             })
         })
