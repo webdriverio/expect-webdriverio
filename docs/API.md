@@ -251,12 +251,12 @@ await expect($$('li')).toHaveText(['Foo', 'Bar'], { ignoreCase: true })
 
 ##### Number Matcher
 
-Number matchers (`toHaveWidth`, `toHaveHeight`, `toHaveChildren`, `toBeElementsArrayOfSize`, `toBeRequestedTimes`, and each field of `toHaveSize`) take a number, a `NumberMatcher`, `expect.oneOf()` with numbers, or an asymmetric matcher as the expected value, and the command options as the next argument, e.g. `toHaveWidth({ gte: 32 }, { wait: 0 })`.
+Number matchers (`toHaveWidth`, `toHaveHeight`, `toHaveChildren`, `toBeElementsArrayOfSize`, `toBeRequestedTimes`, `toHaveWindowCount`, and each field of `toHaveSize`) take a number, a `NumberMatcher`, `expect.oneOf()` with numbers, or an asymmetric matcher as the expected value, and the command options as the next argument, e.g. `toHaveWidth({ gte: 32 }, { wait: 0 })`.
 
 | Name | Type | Details |
 | ---- | ---- | ------- |
 | <code><var>eq</var></code> | number | equals |
-| <code><var>lte</var></code> | number | less then equals |
+| <code><var>lte</var></code> | number | less than or equals |
 | <code><var>gte</var></code> | number | greater than or equals |
 
 Give `eq` alone, or a range with `gte`, `lte` or both. The types reject `{}` and `eq` with `gte` or `lte`.
@@ -287,7 +287,7 @@ To find or interact with such element use unicode equivalent of the entity. e.g.
 
 ```js
 const myElem = await $('div[data="Some\u00a0Value"]')
-await expect(myElem).toHaveAttribute('data', 'div[Some\u00a0Value')
+await expect(myElem).toHaveAttribute('data', 'Some\u00a0Value')
 await expect(myElem).toHaveText('Some\u00a0Text')
 ```
 
@@ -325,7 +325,7 @@ Checks if browser is on a specific page.
 
 ```js
 await browser.url('https://webdriver.io/')
-await expect(browser).toHaveUrl('https://webdriver.io')
+await expect(browser).toHaveUrl('https://webdriver.io/')
 ```
 
 ##### Usage
@@ -683,7 +683,7 @@ await expect(elem).not.toBeDisabled()
 
 ### toBeSelected
 
-Checks if an element is enabled by calling [`isSelected`](https://webdriver.io/docs/api/element/isSelected) on the element.
+Checks if an element is selected by calling [`isSelected`](https://webdriver.io/docs/api/element/isSelected) on the element.
 
 ##### Usage
 
@@ -867,7 +867,7 @@ await expect($$('ul > li')).not.toHaveText(expect.arrayContaining(['Juice']))
 
 ### toHaveHTML
 
-Checks if an element matches a specific text exactly. You can also pass an asymmetric matcher like `expect.stringContaining()` for partial matches, or use `expect.oneOf()` if the element can have different possible texts.
+Checks if the HTML of an element matches the expected value exactly. You can also pass an asymmetric matcher like `expect.stringContaining()` for partial matches, or use `expect.oneOf()` if the element can have different possible HTML values.
 
 **Note:** An array of expected values is for multiple elements `$$()` only, one value per element. On a single element, it fails the assertion: use `expect.oneOf()`.
 
@@ -888,13 +888,13 @@ await expect(elem).toHaveHTML('Next-gen browser and mobile automation test frame
 await browser.url('https://webdriver.io/')
 const elem = await $('.hero__subtitle')
 
-await expect(elem).toHaveHTML(expect.oneof('Next-gen browser and mobile automation test framework for Node.js', 'Get Started'), { includeSelectorTag: false })
-await expect(elem).toHaveHTML(expect.oneof(expect.stringContaining('automation test framework for Node.js'), expect.stringContaining('Started')), { includeSelectorTag: false })
+await expect(elem).toHaveHTML(expect.oneOf('Next-gen browser and mobile automation test framework for Node.js', 'Get Started'), { includeSelectorTag: false })
+await expect(elem).toHaveHTML(expect.oneOf(expect.stringContaining('automation test framework for Node.js'), expect.stringContaining('Started')), { includeSelectorTag: false })
 ```
 
 ### toBeDisplayedInViewport
 
-Checks if an element is within the viewport by calling [`isDisplayedInViewport`](https://webdriver.io/docs/api/element/isDisplayedInViewport) on the element.
+Checks if an element is within the viewport by calling [`isDisplayed({ withinViewport: true })`](https://webdriver.io/docs/api/element/isDisplayed) on the element.
 
 ##### Usage
 
@@ -904,7 +904,7 @@ await expect($('#elem')).toBeDisplayedInViewport()
 
 ### toHaveChildren
 
-Checks amount of the fetched element's children by calling `element.$('./*')` command.
+Checks amount of the fetched element's children by calling `element.$$('./*')` command.
 
 ##### Usage
 
@@ -989,7 +989,7 @@ Checks amount of fetched elements using [`$$`](https://webdriver.io/docs/api/ele
 const listItems = await $$('.box')
 await expect(listItems).toBeElementsArrayOfSize(5) // 5 boxes
 
-// Greater/Less then
+// Greater/Less than
 await expect(listItems).toBeElementsArrayOfSize({ lte: 10 })
 // same as
 assert.ok(listItems.length <= 10)
@@ -1030,7 +1030,7 @@ await expect(elements).toBeDisplayed()
 // Elements non-awaited
 await expect($$('#someElements')).toBeDisplayed()
 
-// Works with filtered elemnts array
+// Works with filtered elements array
 await expect($$('#someElements').filter((t) => t.isExisting())).toBeDisplayed()
 
 // Using the .not modifier (Asserts NO elements are displayed)
@@ -1079,7 +1079,7 @@ Checks that mock was called
 ##### Usage
 
 ```js
-const mock = browser.mock('**/api/todo*')
+const mock = await browser.mock('**/api/todo*')
 await expect(mock).toBeRequested()
 ```
 
@@ -1090,7 +1090,7 @@ Checks that mock was called for the expected amount of times
 ##### Usage
 
 ```js
-const mock = browser.mock('**/api/todo*')
+const mock = await browser.mock('**/api/todo*')
 await expect(mock).toBeRequestedTimes(2)
 // same as
 await expect(mock).toBeRequestedTimes({ eq: 2 })
@@ -1108,7 +1108,7 @@ Most of the options supports expect/jasmine partial matchers like [expect.object
 ##### Usage
 
 ```js
-const mock = browser.mock('**/api/todo*', { method: 'POST' })
+const mock = await browser.mock('**/api/todo*', { method: 'POST' })
 
 await expect(mock).toBeRequestedWith({
     url: 'http://localhost:8080/api/todo',          // [optional] string | function | custom matcher
@@ -1126,7 +1126,7 @@ await expect(mock).toBeRequestedWith({
     statusCode: [401, 403],  // either 401 or 403
     requestHeaders: headers => headers.Authorization.startsWith('Bearer '),
     postData: expect.objectContaining({ released: true, title: expect.stringContaining('foobar') }),
-    response: r => Array.isArray(r) && r.data.items.length === 20
+    response: r => Array.isArray(r.data.items) && r.data.items.length === 20
 })
 ```
 
@@ -1251,7 +1251,7 @@ await expect($('#purplebox')).toMatchElementSnapshot('purpleBox', {
 or not pass in any options at all:
 
 ```js
-await expect($('#purplebox')).toMatchElementSnapshot()
+await expect($('#purplebox')).toMatchElementSnapshot('purpleBox')
 ```
 
 ### toMatchScreenSnapshot
@@ -1416,7 +1416,7 @@ For Jasmine, see the official documentation for [expect/expectAsync](https://jas
 ## Modifiers
 
 ### .not
-WebdriverIO supports usage of modifiers as `.not` and it will wait until the reverse condition is meet
+WebdriverIO supports usage of modifiers as `.not` and it will wait until the reverse condition is met
 
 ```ts
 // Wait until the element is no longer present
@@ -1494,7 +1494,7 @@ await expect(browser).toHaveTitle(jasmine.stringContaining('some title'))
 await expect(browser).toHaveTitle(expect.stringContaining('some title'))
 
 // Jasmine's stringMatching works
-await expect(browser).toHaveUrl(jasmine.stringMatching('/WebdriverIO/'))
+await expect(browser).toHaveUrl(jasmine.stringMatching(/webdriver\.io/))
 
 // Jasmine's any & anything works
 await expect(browser).toHaveUrl(jasmine.any(String))
@@ -1503,7 +1503,7 @@ await expect(browser).toHaveUrl(jasmine.anything())
 // Jasmine's objectContaining works with Network Matchers
 await expect(mock).toBeRequestedWith({
     method: 'POST',
-    requestHeaders: expect.objectContaining({
+    requestHeaders: jasmine.objectContaining({
         Authorization: 'foo'
     }),
 })

@@ -37,7 +37,7 @@ If you run your tests through the [WDIO testrunner](https://webdriver.io/docs/cl
 
 ```js
 await expect($('#submit')).toBeDisplayed()
-await expect($$('buttons')).toBeDisplayed()
+await expect($$('button')).toBeDisplayed()
 ```
 
 See more [Examples](docs/Examples.md).

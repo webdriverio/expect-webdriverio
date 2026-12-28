@@ -10,7 +10,7 @@ To use WebdriverIO custom matchers (except asymmetric matchers) directly in:
 
 ### Adding your own matchers
 
-Similar to how `expect-webdriverio` provide custom matchers it's possible to add your own custom matchers.
+Similar to how `expect-webdriverio` provides custom matchers it's possible to add your own custom matchers.
 
 - [Jasmine](https://jasmine.github.io/) see [custom matchers](https://jasmine.github.io/tutorials/custom_matchers) doc
 - Everyone else see [Jest's expect.extend](https://jestjs.io/docs/expect#expectextendmatchers)
@@ -21,7 +21,7 @@ Custom matchers should be added in wdio `before` hook
 // wdio.conf.js
 {
     async before () {
-        const { addCustomMatchers } = await import('./myMatchers')
+        const { addCustomMatchers } = await import('./myMatchers.js')
         addCustomMatchers()
     }
 }
