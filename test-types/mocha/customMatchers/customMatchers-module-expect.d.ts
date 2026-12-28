@@ -15,12 +15,12 @@ declare module 'expect' {
         toBeWithinRangeExpect(floor: number, ceiling: number): R
         toHaveSimpleCustomPropertyExpect(string: string | ExpectWebdriverIO.PartialMatcher<string>): Promise<R>
         toHaveCustomPropertyExpect:
-        // Useful to typecheck the custom matcher so it is only used on elements
-        T extends ChainablePromiseElement | WebdriverIO.Element ?
-            (test: string | ExpectWebdriverIO.PartialMatcher<string> |
-            // Needed for the custom asymmetric matcher defined above to be typed correctly
-            Promise<ExpectWebdriverIO.PartialMatcher<string>>)
-            // Using `never` blocks the call on non-element types
-            => Promise<R> : never;
+            // Useful to typecheck the custom matcher so it is only used on elements
+            T extends ChainablePromiseElement | WebdriverIO.Element ?
+                (test: string | ExpectWebdriverIO.PartialMatcher<string> |
+                // Needed for the custom asymmetric matcher defined above to be typed correctly
+                Promise<ExpectWebdriverIO.PartialMatcher<string>>)
+                // Using `never` blocks the call on non-element types
+                => Promise<R> : never;
     }
 }
