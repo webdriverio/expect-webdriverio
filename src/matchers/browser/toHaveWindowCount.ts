@@ -1,3 +1,4 @@
+import { DEFAULT_OPTIONS } from '../../constants.js'
 import { enhanceError, waitUntil } from '../../utils.js'
 import { validateNumberMatcherArray, type NumberMatcher } from '../../util/numberOptionsUtil.js'
 import { executeBrowserCommand } from '../../util/executeBrowserCommand.js'
@@ -18,7 +19,7 @@ export async function toHaveWindowCount(
     browser: WebdriverIO.Browser | WebdriverIO.BrowsingContext | WebdriverIO.MultiRemoteBrowser,
     // Internal: the public types (src/publicTypes/) type the value of each matcher
     expectedValue: ExpectedOf<'number'> | ExpectWebdriverIO.MultiRemotePartialMatcher<ExpectedOf<'number'>>,
-    options: CommandOptions = {}
+    options: CommandOptions = DEFAULT_OPTIONS
 ): Promise<AssertionResult> {
     const { expectation = 'window count', verb = 'have', isNot, matcherName = 'toHaveWindowCount' } = this
 

@@ -2,6 +2,7 @@ import type { local } from 'webdriver'
 
 import { waitUntil, enhanceError, isAsymmetricMatcher, getAsymmetricMatcherValue } from '../../utils.js'
 import { equals } from '../../jasmineUtils.js'
+import { DEFAULT_OPTIONS } from '../../constants.js'
 import { awaitMocks, getPerInstanceValues, hasSameInstanceNames, isInstanceMocks } from '../../util/multiRemoteUtils.js'
 import { formatMultiRemoteInstanceNames, labelMultiRemoteValues } from '../../util/formatMessage.js'
 import type { WdioMatcherContext, WdioMultiRemoteMockMaybePromise } from '../../types.js'
@@ -51,7 +52,7 @@ export async function toBeRequestedWith(
     this: WdioMatcherContext,
     received: WebdriverIO.Mock | WdioMultiRemoteMockMaybePromise,
     expectedValue: ExpectWebdriverIO.RequestedWith | ExpectWebdriverIO.MultiRemotePartialMatcher<ExpectWebdriverIO.RequestedWith> = {},
-    options: CommandOptions = {}
+    options: CommandOptions = DEFAULT_OPTIONS
 ) {
     const { expectation = 'called with', verb = 'be', isNot, matcherName = 'toBeRequestedWith' } = this
 

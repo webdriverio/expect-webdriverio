@@ -168,7 +168,7 @@ export const elementStringGetterMatcher = <Options extends StringOptions>(name: 
         this: WdioMatcherContext,
         received: MaybeSomeWdioElementOrArrayMaybePromiseOrMultiRemoteElements,
         expectedValue: MaybeArrayOrMultiRemoteWithArrayValuesOrOneOf<ExpectedOf<'string'>>,
-        options: Options = {} as Options
+        options: Options = DEFAULT_OPTIONS as Options
     ): Promise<AssertionResult> {
         return matchStringGetter.call(this, name, received, fixedArgument, expectedValue, expectedValue, options)
     })
@@ -184,7 +184,7 @@ export const elementArgumentGetterMatcher = (name: ArgumentFromCall) => named(na
     argument: string,
     // Internal: the public types (src/publicTypes/) type the value of each matcher
     value?: unknown,
-    options: StringOptions = {}
+    options: StringOptions = DEFAULT_OPTIONS
 ): Promise<AssertionResult> {
     return matchStringGetter.call(this, name, received, argument, [argument, value], value ?? expect.anything(), options)
 })
@@ -301,7 +301,7 @@ export const browserStringGetterMatcher = (name: Exclude<BrowserStringGetter, Br
     this: ExpectWebdriverIO.MatcherContext | WdioMatcherContext,
     browser: BrowserTarget | WebdriverIO.MultiRemoteBrowser,
     expectedValue: MultiRemoteValuesOrOneOf<ExpectedOf<'string'>>,
-    options: StringOptions = {}
+    options: StringOptions = DEFAULT_OPTIONS
 ): Promise<AssertionResult> {
     return matchBrowserStringGetter.call(this as WdioMatcherContext, name, browser, undefined, expectedValue, expectedValue, options)
 })
@@ -317,7 +317,7 @@ export const browserArgumentGetterMatcher = (name: BrowserArgumentFromCall) => n
     argument: string,
     // Internal: the public types (src/publicTypes/) type the value of each matcher
     value?: unknown,
-    options: StringOptions = {}
+    options: StringOptions = DEFAULT_OPTIONS
 ): Promise<AssertionResult> {
     return matchBrowserStringGetter.call(this as WdioMatcherContext, name, browser, argument, [argument, value], value ?? expect.anything(), options)
 })
@@ -332,7 +332,7 @@ export const elementBooleanGetterMatcher = <Options extends CommandOptions>(name
     return named(name, async function (
         this: WdioMatcherContext,
         received: MaybeSomeWdioElementOrArrayMaybePromiseOrMultiRemoteElements,
-        options: Options = {} as Options
+        options: Options = (displayOptions ? DEFAULT_OPTIONS_TO_BE_DISPLAYED : DEFAULT_OPTIONS) as Options
     ): Promise<AssertionResult> {
         // `executeCommandBe()` reads the state, the verb and the empty list rule in the context. An alias replaces them
         this.expectation = aliasOf ? expectation : this.expectation || expectation
@@ -390,7 +390,7 @@ export const elementNumberGetterMatcher = (name: keyof typeof elementNumberGette
         received: MaybeSomeWdioElementOrArrayMaybePromiseOrMultiRemoteElements,
         // Internal: the public types (src/publicTypes/) type the value of each matcher
         expectedValue: unknown,
-        options: CommandOptions = {}
+        options: CommandOptions = DEFAULT_OPTIONS
     ): Promise<AssertionResult> {
         const { expectation = descriptor.expectation, verb = 'have', isNot, matcherName = name } = this
 

@@ -1,5 +1,6 @@
 import { waitUntil, enhanceError, } from '../../utils.js'
 import { refetchElements, synchronizeElementArray, syncronizeElements } from '../../util/refetchElements.js'
+import { DEFAULT_OPTIONS } from '../../constants.js'
 import type { WdioElementsMaybePromise, WdioMatcherContext } from '../../types.js'
 import type { NumberMatcher } from '../../util/numberOptionsUtil.js'
 import { validateNumberMatcher } from '../../util/numberOptionsUtil.js'
@@ -28,7 +29,7 @@ export async function toBeElementsArrayOfSize(
     this: WdioMatcherContext,
     received: WdioElementsMaybePromise | WebdriverIO.MultiRemoteElementArray | Promise<WebdriverIO.MultiRemoteElementArray>,
     expectedValue: number | PublicNumberMatcher | ExpectWebdriverIO.MultiRemotePartialMatcher<number | PublicNumberMatcher>,
-    options: CommandOptions = {}
+    options: CommandOptions = DEFAULT_OPTIONS
 ) {
     const { expectation = 'elements array of size', verb = 'be', isNot, matcherName = 'toBeElementsArrayOfSize' } = this
 

@@ -1,4 +1,5 @@
 import { waitUntil, enhanceError } from '../../utils.js'
+import { DEFAULT_OPTIONS } from '../../constants.js'
 import { validateNumberMatcher } from '../../util/numberOptionsUtil.js'
 import { awaitMocks, getPerInstanceValues, hasSameInstanceNames, isInstanceMocks } from '../../util/multiRemoteUtils.js'
 import { formatMultiRemoteInstanceNames, labelMultiRemoteValues } from '../../util/formatMessage.js'
@@ -27,7 +28,7 @@ export async function toBeRequestedTimes(
     this: WdioMatcherContext,
     received: WebdriverIO.Mock | WdioMultiRemoteMockMaybePromise,
     expectedValue: number | PublicNumberMatcher | ExpectWebdriverIO.MultiRemotePartialMatcher<number | PublicNumberMatcher>,
-    options: CommandOptions = {}
+    options: CommandOptions = DEFAULT_OPTIONS
 ): Promise<AssertionResult> {
     const {
         verb = 'be', isNot, matcherName = 'toBeRequestedTimes',
