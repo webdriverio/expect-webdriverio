@@ -27,7 +27,7 @@ export const config: WebdriverIO.Config = {
     capabilities: [{
         browserName: 'chrome',
         'goog:chromeOptions': {
-            args: ['--headless', '--disable-gpu']
+            args: ['--headless', '--disable-gpu', '--disable-features=DeprecateUnload']
         },
     }],
 
