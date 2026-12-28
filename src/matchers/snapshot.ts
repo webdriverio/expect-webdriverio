@@ -55,6 +55,8 @@ function toMatchSnapshotAssert (received: unknown, message: string, inlineOption
             message,
             filepath: snapshotService.currentFilePath as string,
             name: snapshotService.currentTestName as string,
+            // Vitest finds the inline snapshot to write by this matcher name
+            assertionName: inlineOptions ? 'toMatchInlineSnapshot' : 'toMatchSnapshot',
             /**
              * apply inline options if needed
              */
