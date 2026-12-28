@@ -1126,7 +1126,8 @@ await expect(mock).toBeRequestedWith({
     statusCode: [401, 403],  // either 401 or 403
     requestHeaders: headers => headers.Authorization.startsWith('Bearer '),
     postData: expect.objectContaining({ released: true, title: expect.stringContaining('foobar') }),
-    response: r => Array.isArray(r.data.items) && r.data.items.length === 20
+    // a function gets the raw body: undefined until it is collected, then a string or a Buffer
+    response: r => r !== undefined && JSON.parse(r.toString()).data.items.length === 20
 })
 ```
 
