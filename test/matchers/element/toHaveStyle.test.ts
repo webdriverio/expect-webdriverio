@@ -6,6 +6,7 @@ import stripAnsi from 'strip-ansi'
 import { browserFactory, createMultiRemoteElementArrayMock, createMultiRemoteElementMock } from '../../__mocks__/@wdio/globals.js'
 import { multiRemote } from '../../../src/api/index.js'
 import { expect as wdioExpect } from '../../../src/index.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -50,12 +51,12 @@ describe(toHaveStyle, () => {
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveStyle',
                 expectedValue: mockStyle,
-                options: { ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 }
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveStyle',
                 expectedValue: mockStyle,
-                options: { ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 },
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 },
                 result
             })
         })

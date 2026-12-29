@@ -4,6 +4,7 @@ import { toHaveSessionStorageItem } from '../../../src/matchers/browser/toHaveSe
 import stripAnsi from 'strip-ansi'
 import { expect as wdioExpect } from '../../../src/index.js'
 import { browserFactory, browsingContextFactory } from '../../__mocks__/@wdio/globals.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -38,8 +39,8 @@ describe(toHaveSessionStorageItem, () => {
         const result = await thisContext.toHaveSessionStorageItem(browser, 'theme', 'DARK', { ignoreCase: true, beforeAssertion, afterAssertion })
 
         expect(result.pass).toBe(true)
-        expect(beforeAssertion).toHaveBeenCalledWith({ matcherName: 'toHaveSessionStorageItem', expectedValue: ['theme', 'DARK'], options: { ignoreCase: true, beforeAssertion, afterAssertion } })
-        expect(afterAssertion).toHaveBeenCalledWith({ matcherName: 'toHaveSessionStorageItem', expectedValue: ['theme', 'DARK'], options: { ignoreCase: true, beforeAssertion, afterAssertion }, result })
+        expect(beforeAssertion).toHaveBeenCalledWith({ matcherName: 'toHaveSessionStorageItem', expectedValue: ['theme', 'DARK'], options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion } })
+        expect(afterAssertion).toHaveBeenCalledWith({ matcherName: 'toHaveSessionStorageItem', expectedValue: ['theme', 'DARK'], options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion }, result })
     })
 
     it('fails with another value', async () => {

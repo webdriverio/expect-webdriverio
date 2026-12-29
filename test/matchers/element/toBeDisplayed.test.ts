@@ -6,7 +6,7 @@ import { executeCommandBe, waitUntil } from '../../../src/utils.js'
 import stripAnsi from 'strip-ansi'
 import { browserFactory, chainableElementArrayFactory, createMultiRemoteElementArrayMock, createMultiRemoteElementMock, multiRemoteBrowserFactory, notAwaitedMultiRemoteElementArrayMock, notFoundElementFactory } from '../../__mocks__/@wdio/globals.js'
 import { mockMultiRemoteInstanceCommand } from '../../__fixtures__/utils.js'
-import { DEFAULT_OPTIONS } from '../../../src/constants.js'
+import { DEFAULT_OPTIONS, DEFAULT_OPTIONS_TO_BE_DISPLAYED } from '../../../src/constants.js'
 import { setDefaultOptions } from '../../../src/index.js'
 import { refreshElementArray } from '../../../src/util/refetchElements.js'
 import { some } from '../../../src/api/index.js'
@@ -68,11 +68,11 @@ describe(toBeDisplayed, async () => {
             expect(result.pass).toBe(true)
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toBeDisplayed',
-                options: { beforeAssertion, afterAssertion, wait: 500 }
+                options: { ...DEFAULT_OPTIONS_TO_BE_DISPLAYED, beforeAssertion, afterAssertion, wait: 500 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toBeDisplayed',
-                options: { beforeAssertion, afterAssertion, wait: 500 },
+                options: { ...DEFAULT_OPTIONS_TO_BE_DISPLAYED, beforeAssertion, afterAssertion, wait: 500 },
                 result
             })
         })
@@ -263,11 +263,11 @@ Received: "not displayed"`)
             expect(result.pass).toBe(true)
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toBeDisplayed',
-                options: { beforeAssertion, afterAssertion, wait: 500 }
+                options: { ...DEFAULT_OPTIONS_TO_BE_DISPLAYED, beforeAssertion, afterAssertion, wait: 500 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toBeDisplayed',
-                options: { beforeAssertion, afterAssertion, wait: 500 },
+                options: { ...DEFAULT_OPTIONS_TO_BE_DISPLAYED, beforeAssertion, afterAssertion, wait: 500 },
                 result
             })
         })

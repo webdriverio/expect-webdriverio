@@ -5,6 +5,7 @@ import type { Size } from '../../../src/matchers/element/toHaveSize.js'
 import stripAnsi from 'strip-ansi'
 import { multiRemote } from '../../../src/api/index.js'
 import { browserFactory, createMultiRemoteElementArrayMock, createMultiRemoteElementMock } from '../../__mocks__/@wdio/globals.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -37,12 +38,12 @@ describe(toHaveWidth, () => {
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveWidth',
                 expectedValue: 50,
-                options: { beforeAssertion, afterAssertion }
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveWidth',
                 expectedValue: 50,
-                options: { beforeAssertion, afterAssertion },
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion },
                 result
             })
         })
@@ -137,12 +138,12 @@ Received: 0`
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveWidth',
                 expectedValue: 50,
-                options: { beforeAssertion, afterAssertion, wait: 500 }
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveWidth',
                 expectedValue: 50,
-                options: { beforeAssertion, afterAssertion, wait: 500 },
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 },
                 result
             })
         })

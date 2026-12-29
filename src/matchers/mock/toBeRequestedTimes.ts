@@ -6,6 +6,7 @@ import { formatMultiRemoteInstanceNames, labelMultiRemoteValues } from '../../ut
 import type { WdioMatcherContext, WdioMultiRemoteMockMaybePromise } from '../../types.js'
 import type { AssertionResult, CommandOptions, NumberMatcher as PublicNumberMatcher } from '../../publicTypes/options.js'
 import type { MultiRemoteValues } from '../../publicTypes/expectWebdriverIO.js'
+import { withDefaultOptions } from '../../util/commandOptionsUtils.js'
 
 export async function toBeRequestedTimes(
     received: WebdriverIO.Mock,
@@ -33,6 +34,8 @@ export async function toBeRequestedTimes(
         verb = 'be', isNot, matcherName = 'toBeRequestedTimes',
         expectation = `called${typeof expectedValue === 'number' ? ' ' + expectedValue : '' } time${expectedValue !== 1 ? 's' : ''}`,
     } = this
+
+    options = withDefaultOptions(options)
 
     await options.beforeAssertion?.({
         matcherName,

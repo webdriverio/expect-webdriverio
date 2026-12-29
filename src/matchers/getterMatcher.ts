@@ -18,6 +18,7 @@ import { isBrowsingContext } from '../util/multiRemoteUtils.js'
 import type { AssertionResult, CommandOptions, StringOptions, ToBeDisplayedOptions } from '../publicTypes/options.js'
 import type { ExpectedOf } from '../publicTypes/expectWebdriverIO.js'
 import type { AsymmetricMatcher, MaybeArrayOrMultiRemoteWithArrayValuesOrOneOf, MaybeArrayOrOneOf, MultiRemoteValuesOrOneOf } from '../publicTypes/expectWebdriverIO.js'
+import { withDefaultOptions } from '../util/commandOptionsUtils.js'
 
 type StringExpected = MaybeArrayOrOneOf<ExpectedOf<'string'>>
 type ReadValue = (this: unknown, argument?: unknown) => Promise<unknown>
@@ -93,6 +94,8 @@ async function matchStringGetter(
     // A property can be an object or an array: a plain object is a value, and a list matcher on `$()` compares the property
     const allowObjectExpectedValue = isProperty && !descriptor.expectsString
     const { expectation = descriptor.expectation, verb = 'have', isNot, matcherName = name } = this
+
+    options = withDefaultOptions(options)
 
     await options.beforeAssertion?.({
         matcherName,
@@ -240,6 +243,8 @@ async function matchBrowserStringGetter(
     const { showContextUrl, argumentInMessage, target } = descriptor
     const { expectation = descriptor.expectation, verb = 'have', isNot, matcherName = name } = this
 
+    options = withDefaultOptions(options)
+
     await options.beforeAssertion?.({
         matcherName,
         expectedValue: hookValue,
@@ -342,14 +347,15 @@ export const elementBooleanGetterMatcher = <Options extends CommandOptions>(name
         }
         const { matcherName = name } = this
 
+        options = withDefaultOptions(options, displayOptions ? DEFAULT_OPTIONS_TO_BE_DISPLAYED : DEFAULT_OPTIONS)
+
         await options.beforeAssertion?.({
             matcherName,
             options,
         })
 
         // `toBeDisplayed`: the display options, with their defaults, go to the getter, and the rest are the command options
-        const { withinViewport, contentVisibilityAuto, opacityProperty, visibilityProperty, ...commandOptions }: ToBeDisplayedOptions =
-            displayOptions ? { ...DEFAULT_OPTIONS_TO_BE_DISPLAYED, ...options } : options
+        const { withinViewport, contentVisibilityAuto, opacityProperty, visibilityProperty, ...commandOptions }: ToBeDisplayedOptions = options
         const argument = displayOptions ? { withinViewport, contentVisibilityAuto, opacityProperty, visibilityProperty } : getterArgument
 
         const result = await executeCommandBe.call(this, received, async (element) => {
@@ -387,6 +393,8 @@ export const elementNumberGetterMatcher = (name: keyof typeof elementNumberGette
         options: CommandOptions = DEFAULT_OPTIONS
     ): Promise<AssertionResult> {
         const { expectation = descriptor.expectation, verb = 'have', isNot, matcherName = name } = this
+
+        options = withDefaultOptions(options)
 
         await options.beforeAssertion?.({
             matcherName,

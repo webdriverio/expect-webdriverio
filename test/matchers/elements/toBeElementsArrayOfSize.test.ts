@@ -8,6 +8,7 @@ import stripAnsi from 'strip-ansi'
 import { multiRemote } from '../../../src/api/index.js'
 import { waitUntil } from '../../../src/util/waitUntil.js'
 import type { MultiRemoteValues } from '../../../src/publicTypes/expectWebdriverIO.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -45,18 +46,18 @@ describe(toBeElementsArrayOfSize, async () => {
                 expect(waitUntil).toHaveBeenCalledWith(
                     expect.any(Function),
                     undefined,
-                    { wait: 0, interval: undefined }
+                    { wait: 0, interval: DEFAULT_OPTIONS.interval }
                 )
                 expect(result.pass).toBe(true)
                 expect(beforeAssertion).toHaveBeenCalledWith({
                     matcherName: 'toBeElementsArrayOfSize',
                     expectedValue: 2,
-                    options: { beforeAssertion, afterAssertion, wait: 0 }
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0 }
                 })
                 expect(afterAssertion).toHaveBeenCalledWith({
                     matcherName: 'toBeElementsArrayOfSize',
                     expectedValue: 2,
-                    options: { beforeAssertion, afterAssertion, wait: 0 },
+                    options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0 },
                     result
                 })
             })
@@ -325,7 +326,7 @@ Received      : 2`
             expect(waitUntil).toHaveBeenCalledWith(
                 expect.any(Function),
                 undefined,
-                { wait: undefined, interval: undefined }
+                { wait: DEFAULT_OPTIONS.wait, interval: DEFAULT_OPTIONS.interval }
             )
         })
     })

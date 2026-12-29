@@ -7,6 +7,7 @@ import stripAnsi from 'strip-ansi'
 import { waitUntil } from '../../../src/util/waitUntil.js'
 import { multiRemoteMockFactory, setWdioKind } from '../../__mocks__/@wdio/globals.js'
 import { multiRemote } from '../../../src/api/index.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 class TestMock implements Mock {
     _calls: Matches[]
@@ -59,17 +60,17 @@ describe('toBeRequestedTimes', () => {
 
         const result = await thisContext.toBeRequestedTimes(mock, 1, { beforeAssertion, afterAssertion, wait: 500 })
 
-        expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 500, interval: undefined })
+        expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 500, interval: DEFAULT_OPTIONS.interval })
         expect(result.pass).toBe(true)
         expect(beforeAssertion).toHaveBeenCalledWith({
             matcherName: 'toBeRequestedTimes',
             expectedValue: 1,
-            options: { beforeAssertion, afterAssertion, wait: 500 }
+            options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 }
         })
         expect(afterAssertion).toHaveBeenCalledWith({
             matcherName: 'toBeRequestedTimes',
             expectedValue: 1,
-            options: { beforeAssertion, afterAssertion, wait: 500 },
+            options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 },
             result
         })
     })
@@ -93,7 +94,7 @@ describe('toBeRequestedTimes', () => {
 
         const result2 = await thisContext.toBeRequestedTimes(mock, { eq: 1 }, { wait: 500 })
         expect(result2.pass).toBe(true)
-        expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 500, interval: undefined })
+        expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 500, interval: DEFAULT_OPTIONS.interval })
     })
 
     test('wait but failure', async () => {

@@ -7,6 +7,7 @@ import stripAnsi from 'strip-ansi'
 import { multiRemote } from '../../../src/api/index.js'
 import { browserFactory, createMultiRemoteElementArrayMock, createMultiRemoteElementMock } from '../../__mocks__/@wdio/globals.js'
 import { mockMultiRemoteInstanceCommand } from '../../__fixtures__/utils.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 vi.mock('@wdio/globals')
 
 describe(toHaveHeight, () => {
@@ -42,12 +43,12 @@ describe(toHaveHeight, () => {
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveHeight',
                 expectedValue: 32,
-                options: { beforeAssertion, afterAssertion, wait: 500 }
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveHeight',
                 expectedValue: 32,
-                options: { beforeAssertion, afterAssertion, wait: 500 },
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 500 },
                 result
             })
         })

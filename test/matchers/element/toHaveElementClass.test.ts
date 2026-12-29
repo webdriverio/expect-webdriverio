@@ -8,6 +8,7 @@ import { multiRemote } from '../../../src/api/index.js'
 import { oneOf } from '../../../src/matchers/asymmetrics/oneOf.js'
 import { browserFactory, createMultiRemoteElementArrayMock, createMultiRemoteElementMock } from '../../__mocks__/@wdio/globals.js'
 import { mockMultiRemoteElementsCommand, mockMultiRemoteInstanceCommand } from '../../__fixtures__/utils.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 vi.mock('@wdio/globals')
 
 describe(toHaveElementClass, () => {
@@ -43,12 +44,12 @@ describe(toHaveElementClass, () => {
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveElementClass',
                 expectedValue: 'some-class',
-                options: { beforeAssertion, afterAssertion, wait: 0 }
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveElementClass',
                 expectedValue: 'some-class',
-                options: { beforeAssertion, afterAssertion, wait: 0 },
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0 },
                 result
             })
         })
@@ -297,12 +298,12 @@ Received: "some-class another-class yet-another-class"` )
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveElementClass',
                 expectedValue: 'some-class',
-                options: { beforeAssertion, afterAssertion, wait: 0 }
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveElementClass',
                 expectedValue: 'some-class',
-                options: { beforeAssertion, afterAssertion, wait: 0 },
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0 },
                 result
             })
         })

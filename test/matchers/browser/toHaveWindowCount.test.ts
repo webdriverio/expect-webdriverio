@@ -5,6 +5,7 @@ import stripAnsi from 'strip-ansi'
 import { expect as wdioExpect } from '../../../src/index.js'
 import { multiRemote } from '../../../src/api/index.js'
 import { browserFactory, browsingContextFactory } from '../../__mocks__/@wdio/globals.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 vi.mock('@wdio/globals')
 
@@ -27,8 +28,8 @@ describe(toHaveWindowCount, () => {
 
         expect(result.pass).toBe(true)
         expect(browser.getWindowHandles).toHaveBeenCalledOnce()
-        expect(beforeAssertion).toHaveBeenCalledWith({ matcherName: 'toHaveWindowCount', expectedValue: 2, options: { wait: 0, beforeAssertion, afterAssertion } })
-        expect(afterAssertion).toHaveBeenCalledWith({ matcherName: 'toHaveWindowCount', expectedValue: 2, options: { wait: 0, beforeAssertion, afterAssertion }, result })
+        expect(beforeAssertion).toHaveBeenCalledWith({ matcherName: 'toHaveWindowCount', expectedValue: 2, options: { ...DEFAULT_OPTIONS, wait: 0, beforeAssertion, afterAssertion } })
+        expect(afterAssertion).toHaveBeenCalledWith({ matcherName: 'toHaveWindowCount', expectedValue: 2, options: { ...DEFAULT_OPTIONS, wait: 0, beforeAssertion, afterAssertion }, result })
     })
 
     it('fails with another number of windows', async () => {

@@ -7,6 +7,7 @@ import { multiRemote } from '../../../src/api/index.js'
 import { oneOf } from '../../../src/matchers/asymmetrics/oneOf.js'
 import { browserFactory, createMultiRemoteElementArrayMock, createMultiRemoteElementMock } from '../../__mocks__/@wdio/globals.js'
 import { mockMultiRemoteElementsCommand, mockMultiRemoteInstanceCommand } from '../../__fixtures__/utils.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 vi.mock('@wdio/globals')
 
 describe(toHaveComputedLabel, () => {
@@ -40,12 +41,12 @@ describe(toHaveComputedLabel, () => {
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveComputedLabel',
                 expectedValue: 'WebdriverIO',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 }
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveComputedLabel',
                 expectedValue: 'WebdriverIO',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 },
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 },
                 result
             })
         })

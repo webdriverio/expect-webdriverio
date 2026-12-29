@@ -10,6 +10,7 @@ import { expect as wdioExpect } from '../../../src/index.js'
 import { multiRemote } from '../../../src/api/index.js'
 import { browserFactory, createMultiRemoteElementArrayMock, createMultiRemoteElementMock } from '../../__mocks__/@wdio/globals.js'
 import { mockMultiRemoteElementsCommand, mockMultiRemoteInstanceCommand } from '../../__fixtures__/utils.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 vi.mock('@wdio/globals')
 
 describe(toHaveElementProperty, () => {
@@ -30,18 +31,18 @@ describe(toHaveElementProperty, () => {
 
             const result = await thisContext.toHaveElementProperty(el, 'myPropertyName', 'iPhone', { wait: 0, ignoreCase: true, beforeAssertion, afterAssertion })
 
-            expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 0, interval: undefined })
+            expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 0, interval: DEFAULT_OPTIONS.interval })
             expect(result.pass).toBe(true)
             expect(el.getProperty).toHaveBeenCalledTimes(1)
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveElementProperty',
                 expectedValue: ['myPropertyName', 'iPhone'],
-                options: { wait: 0, ignoreCase: true, beforeAssertion, afterAssertion }
+                options: { ...DEFAULT_OPTIONS, wait: 0, ignoreCase: true, beforeAssertion, afterAssertion }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveElementProperty',
                 expectedValue: ['myPropertyName', 'iPhone'],
-                options: { wait: 0, ignoreCase: true, beforeAssertion, afterAssertion },
+                options: { ...DEFAULT_OPTIONS, wait: 0, ignoreCase: true, beforeAssertion, afterAssertion },
                 result
             })
         })
@@ -368,12 +369,12 @@ Received      : "Test Value"`)
                 expect(beforeAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveElementProperty',
                     expectedValue: ['property', 'iPhone'],
-                    options: { wait: 0, ignoreCase: true, beforeAssertion, afterAssertion }
+                    options: { ...DEFAULT_OPTIONS, wait: 0, ignoreCase: true, beforeAssertion, afterAssertion }
                 })
                 expect(afterAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveElementProperty',
                     expectedValue: ['property', 'iPhone'],
-                    options: { wait: 0, ignoreCase: true, beforeAssertion, afterAssertion },
+                    options: { ...DEFAULT_OPTIONS, wait: 0, ignoreCase: true, beforeAssertion, afterAssertion },
                     result
                 })
             })
@@ -487,14 +488,14 @@ Expect $$(\`sel\`) to have property myPropertyName
                 test('should return true when property does exist by passing the any(String) asymmetric matcher', async () => {
                     const result = await thisContext.toHaveElementProperty(els, 'myPropertyName', wdioExpect.any(String), { wait: 0 })
 
-                    expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 0, interval: undefined })
+                    expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 0, interval: DEFAULT_OPTIONS.interval })
                     expect(result.pass).toBe(true)
                 })
 
                 test('should return be false when property does exist but not a number and by passing the any(Number) asymmetric matcher', async () => {
                     const result = await thisContext.toHaveElementProperty(els, 'myPropertyName', wdioExpect.any(Number), { wait: 0 })
 
-                    expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 0, interval: undefined })
+                    expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 0, interval: DEFAULT_OPTIONS.interval })
                     expect(result.pass).toBe(false)
                     expect(stripAnsi(result.message())).toEqual(`\
 Expect $$(\`sel\`) to have property myPropertyName
@@ -517,7 +518,7 @@ Expect $$(\`sel\`) to have property myPropertyName
 
                     const result = await thisContext.toHaveElementProperty(els, 'myPropertyName', wdioExpect.any(Number), { wait: 0 })
 
-                    expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 0, interval: undefined })
+                    expect(waitUntil).toHaveBeenCalledWith(expect.any(Function), undefined, { wait: 0, interval: DEFAULT_OPTIONS.interval })
                     expect(result.pass).toBe(true)
                 })
             })
@@ -537,12 +538,12 @@ Expect $$(\`sel\`) to have property myPropertyName
                 expect(beforeAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveElementProperty',
                     expectedValue: ['property', ['iPhone', 'iPhone']],
-                    options: { wait: 0, ignoreCase: true, beforeAssertion, afterAssertion }
+                    options: { ...DEFAULT_OPTIONS, wait: 0, ignoreCase: true, beforeAssertion, afterAssertion }
                 })
                 expect(afterAssertion).toHaveBeenCalledWith({
                     matcherName: 'toHaveElementProperty',
                     expectedValue: ['property', ['iPhone', 'iPhone']],
-                    options: { wait: 0, ignoreCase: true, beforeAssertion, afterAssertion },
+                    options: { ...DEFAULT_OPTIONS, wait: 0, ignoreCase: true, beforeAssertion, afterAssertion },
                     result
                 })
             })

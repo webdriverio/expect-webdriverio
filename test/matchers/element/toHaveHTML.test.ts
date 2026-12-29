@@ -8,6 +8,7 @@ import { mockMultiRemoteInstanceCommand } from '../../__fixtures__/utils.js'
 
 vi.mock('@wdio/globals')
 import { expect as wdioExpect } from '../../../src/index.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 
 describe(toHaveHTML, () => {
 
@@ -44,12 +45,12 @@ describe(toHaveHTML, () => {
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveHTML',
                 expectedValue: '<div>foo</div>',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 }
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveHTML',
                 expectedValue: '<div>foo</div>',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 },
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 },
                 result
             })
         })
@@ -168,7 +169,7 @@ Received      : "<div>foo</div>"`
             }
             const result = await thisContext.toHaveHTML(element, '<div>foo</div>', options)
             expect(result.pass).toBe(true)
-            expect(element.getHTML).toHaveBeenCalledWith(options)
+            expect(element.getHTML).toHaveBeenCalledWith({ ...DEFAULT_OPTIONS, ...options })
         })
         test('message', async () => {
             vi.mocked(element.getHTML).mockResolvedValue('')
@@ -360,12 +361,12 @@ Received: "This is example HTML"`
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveHTML',
                 expectedValue: '<div>foo</div>',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 }
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveHTML',
                 expectedValue: '<div>foo</div>',
-                options: { ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 },
+                options: { ...DEFAULT_OPTIONS, ignoreCase: true, beforeAssertion, afterAssertion, wait: 500 },
                 result
             })
         })

@@ -8,6 +8,7 @@ import stripAnsi from 'strip-ansi'
 import { multiRemote } from '../../../src/api/index.js'
 import { browserFactory, createMultiRemoteElementArrayMock, createMultiRemoteElementMock } from '../../__mocks__/@wdio/globals.js'
 import { mockMultiRemoteElementsCommand, mockMultiRemoteInstanceCommand } from '../../__fixtures__/utils.js'
+import { DEFAULT_OPTIONS } from '../../../src/constants.js'
 vi.mock('@wdio/globals')
 
 describe(toHaveHref, () => {
@@ -36,12 +37,12 @@ describe(toHaveHref, () => {
             expect(beforeAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveHref',
                 expectedValue: 'https://www.example.com',
-                options: { beforeAssertion, afterAssertion, wait: 0 }
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0 }
             })
             expect(afterAssertion).toHaveBeenCalledWith({
                 matcherName: 'toHaveHref',
                 expectedValue: 'https://www.example.com',
-                options: { beforeAssertion, afterAssertion, wait: 0 },
+                options: { ...DEFAULT_OPTIONS, beforeAssertion, afterAssertion, wait: 0 },
                 result
             })
         })
