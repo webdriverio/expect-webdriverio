@@ -197,13 +197,13 @@ export const config = {
 }
 ```
 
+`setDefaultOptions()` supports the [command options](#command-options) only (`wait`, `interval`, `beforeAssertion` and `afterAssertion`), and the `toBeDisplayed` options. It ignores the other options, e.g. the string options or the `toHaveHTML` options: give them to the matcher.
+
 A matcher given its own options keeps the default value of each option that it does not give: `toHaveText('foo', { wait: 0 })` still uses the default `interval` and the `beforeAssertion` and `afterAssertion` hooks. An option given to the matcher replaces the default for that call only, also a hook. An option given as `undefined` keeps the default.
 
 ### Matcher Options
 
 Every matcher can take several options that allows you to modify the assertion:
-
-Give the options as a plain object. The matchers and `setDefaultOptions()` read only the own properties of the object, as an object spread (`{ ...options }`) does. An inherited property (`Object.create(base)`) or a getter of a class is not supported.
 
 ##### Command Options
 
