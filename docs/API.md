@@ -205,8 +205,6 @@ A matcher given its own options keeps the default value of each option that it d
 
 Every matcher can take several options that allows you to modify the assertion:
 
-Give the options as an object literal, e.g. `{ wait: 0 }`. The matchers do not read the options that an object inherits, e.g. from `Object.create()` or a class.
-
 ##### Command Options
 
 | Name | Type | Details |
