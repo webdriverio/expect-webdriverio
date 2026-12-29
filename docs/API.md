@@ -197,9 +197,9 @@ export const config = {
 }
 ```
 
-`setDefaultOptions()` supports the [command options](#command-options) only (`wait`, `interval`, `beforeAssertion` and `afterAssertion`), and the `toBeDisplayed` options. It ignores the other options, e.g. the string options or the `toHaveHTML` options: give them to the matcher.
+`setDefaultOptions()` accepts only `wait`, `interval`, `beforeAssertion`, `afterAssertion` and the `toBeDisplayed` options. Give the other options, e.g. `ignoreCase`, to the matcher.
 
-A matcher given its own options keeps the default value of each option that it does not give: `toHaveText('foo', { wait: 0 })` still uses the default `interval` and the `beforeAssertion` and `afterAssertion` hooks. An option given to the matcher replaces the default for that call only, also a hook. An option given as `undefined` keeps the default.
+The options of a matcher replace the defaults for this call only, also a hook. The other defaults stay: `toHaveText('foo', { wait: 0 })` still uses the default `interval` and hooks. `undefined` keeps the default.
 
 ### Matcher Options
 
@@ -219,7 +219,7 @@ The hooks get `{ matcherName, expectedValue, options }`, and `afterAssertion` al
 
 - `matcherName` is the matcher that you called, also for an alias, e.g. `toBeChecked`, not `toBeSelected`.
 - `expectedValue` is the value that you gave, before the string options change it. The matchers with a name give the name and the value: `[name, value]` for `toHaveAttribute`, `toHaveElementProperty`, `toHaveCookie`, `toHaveLocalStorageItem` and `toHaveSessionStorageItem`, e.g. `['title', undefined]` for `toHaveAttribute('title')`. The boolean matchers (`toBeDisplayed`, `toExist`…) give no `expectedValue`.
-- `options` is the options that you gave, with the default value of each command option that you did not give (`wait`, `interval`, `beforeAssertion` and `afterAssertion`), e.g. `{ wait: 2000, interval: 100, beforeAssertion, afterAssertion, ignoreCase: true }` for `toHaveText('foo', { ignoreCase: true })`. `toBeDisplayed` also adds the defaults of its options (`withinViewport: false`…). The defaults of the other options, e.g. `trim: true`, are not added.
+- `options` is the options that you gave, plus the defaults from `setDefaultOptions()` that you did not give, e.g. `{ wait: 2000, interval: 100, beforeAssertion, afterAssertion, ignoreCase: true }` for `toHaveText('foo', { ignoreCase: true })`.
 
 ##### String Options
 

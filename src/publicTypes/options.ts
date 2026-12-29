@@ -30,9 +30,8 @@ declare global {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expectedValue?: any,
             /**
-             * Options that the user has passed in, with the default value (`setDefaultOptions()`) of each command option that they do not give, e.g.
+             * Options that the user gave, plus the defaults from `setDefaultOptions()` that they did not give, e.g.
              * `expect(el).toHaveText('foo', { ignoreCase: true })` -> `{ wait: 2000, interval: 100, beforeAssertion, afterAssertion, ignoreCase: true }`
-             * `toBeDisplayed` also adds the defaults of its options. The defaults of the other options, e.g. `trim: true`, are not added.
              */
             options: CommandOptions | HTMLOptions | StringOptions
         }
