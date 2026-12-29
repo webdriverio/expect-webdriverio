@@ -203,6 +203,8 @@ A matcher given its own options keeps the default value of each option that it d
 
 Every matcher can take several options that allows you to modify the assertion:
 
+Give the options as a plain object. The matchers and `setDefaultOptions()` read only the own properties of the object, as an object spread (`{ ...options }`) does. An inherited property (`Object.create(base)`) or a getter of a class is not supported.
+
 ##### Command Options
 
 | Name | Type | Details |
