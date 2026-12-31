@@ -197,7 +197,7 @@ export const config = {
 }
 ```
 
-`setDefaultOptions()` accepts only `wait`, `interval`, `beforeAssertion`, `afterAssertion` and the `toBeDisplayed` options. Give the other options, e.g. `ignoreCase`, to the matcher.
+`setDefaultOptions()` accepts only `wait`, `interval`, `beforeAssertion` and `afterAssertion`. Give the other options, e.g. `ignoreCase`, to the matcher.
 
 The options of a matcher replace the defaults for this call only, also a hook. The other defaults stay: `toHaveText('foo', { wait: 0 })` still uses the default `interval` and hooks. `undefined` keeps the default.
 
