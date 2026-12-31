@@ -34,21 +34,26 @@ up. From `X.0.0-alpha.N`, `preRelease: no` gives `X.0.0` with any type.
 ## 2. Check before the run
 
 - `main` is green on the push runs (Node 22, 24 and 26, and the e2e tests).
-- No `release/*` PR is open, and the `package.json` version has its
-  `v<version>` tag. "Prepare Release" stops if not: approve or re-run the
-  waiting "NPM Publish" run first.
+- The `package.json` version has its `v<version>` tag. "Prepare Release"
+  stops if not: approve or re-run the waiting "NPM Publish" run first.
 
 ## 3. Prepare, review, merge
 
 1. Run "Prepare Release" on `main` with the release type.
 2. In the version PR, read the version and the release notes preview. To
    stop, close the PR and delete its branch: nothing is published.
-3. Squash merge it when the required checks pass.
+3. If a `feat`, `fix` or breaking PR merges on `main` before the version PR,
+   run "Prepare Release" again: it bumps from the current `main` and updates
+   the open version PR.
+4. Squash merge it when the required checks pass.
 
 ## 4. Approve, then check
 
-1. In the newest "NPM Publish" run, click **Review deployments**, select
+1. In the newest "NPM Publish" run, read the warning "Merged after the
+   version PR", if there is one. Then click **Review deployments**, select
    `release`, and approve. Only a `project-publishers` member can approve.
+   If the version is wrong, reject: nothing is published. Then open a PR that
+   sets the correct version in `package.json`; its merge releases it.
 2. If a job fails, click **Re-run failed jobs**: each step skips itself when
    it is already done. If a test of the merge commit failed, re-run that test
    first.

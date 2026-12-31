@@ -46,8 +46,6 @@ jobs:
       contents: write # push the release branch
       pull-requests: write # open the version PR
       actions: write # start the tests: a PR opened with GITHUB_TOKEN starts no workflow
-    env:
-      BRANCH: release/${{ github.run_number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -63,19 +61,26 @@ jobs:
           check-latest: true
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
-      - name: Stop if a version PR is open
+      - name: Pick the version branch
+        id: branch
         env:
           GH_TOKEN: ${{ github.token }}
-        # Two open version PRs would bump from the same base and publish the same version twice.
-        # The PR of this run is not counted, so "Re-run failed jobs" can finish it.
+          NEW_BRANCH: release/${{ github.run_number }}
+        # An open version PR is refreshed, not duplicated: a run after new merges on main
+        # bumps from the current main again and updates the version and the notes of that PR.
         run: |
-          open=$(gh pr list --state open --limit 100 --json number,headRefName \
-            | jq -r --arg branch "$BRANCH" \
-              '[.[] | select((.headRefName | startswith("release/")) and .headRefName != $branch) | "#\(.number)"] | join(" ")')
-          if [ -n "$open" ]; then
-            echo "::error::A version PR is already open: $open. Merge or close it first."
-            exit 1
-          fi
+          open=$(gh pr list --state open --limit 100 --json headRefName \
+            --jq '[.[] | select(.headRefName | startswith("release/")) | .headRefName] | .[]')
+          count=$(printf '%s' "$open" | grep -c . || true)
+          case $count in
+            0) name=$NEW_BRANCH ;;
+            1) name=$open; echo "Refreshing the open version PR of $name" ;;
+            *)
+              echo "::error::More than one version PR is open: $(echo "$open" | tr '\n' ' '). Close all but one."
+              exit 1
+              ;;
+          esac
+          echo "name=$name" >> "$GITHUB_OUTPUT"
       - name: Stop if a merged version is not released
         # NPM Publish may still wait for approval, or its approval was rejected: bumping again would skip that version.
         run: |
@@ -125,6 +130,7 @@ jobs:
           RELEASE_TYPE: ${{ inputs.releaseType }}
           PRE_RELEASE: ${{ inputs.preRelease }}
           PUBLISH_URL: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/release.yml
+          BRANCH: ${{ steps.branch.outputs.name }}
         # The commit is under the person who started this run; after the squash merge it stays the author.
         run: |
           title="chore: release v$NEW"
@@ -135,7 +141,7 @@ jobs:
           git commit -m "$title"
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           echo "::add-mask::$auth"
-          # --force: the branch belongs to this run; a re-run bumps from the same main again.
+          # --force: the version branch holds only the version commit, bumped again from the current main.
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push --force origin "$BRANCH"
           # shellcheck disable=SC2016 # the JavaScript below is in single quotes on purpose
           node -e '

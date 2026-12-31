@@ -26,12 +26,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: read # find the version PR of this commit
     outputs:
       version: ${{ steps.set.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 2
+          fetch-depth: 0 # list the merges after the version PR
           fetch-tags: true
           persist-credentials: false
       - id: set
@@ -47,6 +48,38 @@ jobs:
           else
             echo "$version: no tag, releasing"
             echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+      - name: List the merges after the version PR
+        if: ${{ steps.set.outputs.version != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # The required checks are not strict, so PRs can merge on main while the version PR is open.
+        # The release notes include them, but the release type was picked without them: tell the approver.
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.head.ref | startswith("release/"))][0].head.sha // empty')
+          if [ -z "$head" ]; then
+            echo "::notice::This commit has no version PR, so the merges after it are not listed."
+            exit 0
+          fi
+          git fetch -q origin "$head"
+          range="$(git rev-parse "$head^")..HEAD^"
+          commits=$(git log --format='%h %s' "$range")
+          if [ -z "$commits" ]; then
+            echo "No merge on main after the version PR was prepared."
+            exit 0
+          fi
+          {
+            echo "### Merged on main after the version PR was prepared"
+            echo
+            printf '%s\n' "$commits" | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+          changes=$(git log --format='%h %s' -E --grep='^(feat|fix|perf|revert)(\(.+\))?!?:' \
+            --grep='^[a-z]+(\(.+\))?!:' --grep='^BREAKING[ -]CHANGE' "$range")
+          if [ -n "$changes" ]; then
+            echo "::warning title=Merged after the version PR::The version PR did not show these commits, and they can change the release type. Reject the approval if the version is wrong.%0A${changes//$'\n'/%0A}"
+          else
+            echo "::notice::$(printf '%s\n' "$commits" | wc -l | tr -d ' ') commits merged after the version PR. None changes the release type."
           fi
 
   # Required reviewers: project-publishers.
