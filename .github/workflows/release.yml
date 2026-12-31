@@ -142,9 +142,10 @@ jobs:
       - name: Release Notes
         # On the parent commit, so the version commit itself is not in the notes.
         run: |
-          # release-it needs a branch, not a detached HEAD. --no-npm: it otherwise checks the npm login.
+          # release-it needs a branch, not a detached HEAD. --no-npm and --no-git.push: it otherwise checks
+          # the npm login and that it can push, and git has no credentials here.
           git switch -q -c release-notes HEAD^
-          pnpm exec release-it "$VERSION" --changelog --ci --no-npm --no-git.requireUpstream \
+          pnpm exec release-it "$VERSION" --changelog --ci --no-npm --no-git.push --no-git.requireUpstream \
             | sed -n '/^## /,$p' > "$RUNNER_TEMP/notes.md"
           git switch -q --detach "$GITHUB_SHA"
           if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
