@@ -111,7 +111,8 @@ jobs:
           new=${new#v}
           # The notes that NPM Publish puts in the GitHub release.
           # --no-npm: release-it otherwise stops on "Not authenticated with npm"; the bump made the tree dirty.
-          pnpm exec release-it "$new" --changelog --ci --no-npm --no-git.requireCleanWorkingDir \
+          # --no-git.push: release-it otherwise checks that it can push, and git has no credentials here.
+          pnpm exec release-it "$new" --changelog --ci --no-npm --no-git.push --no-git.requireCleanWorkingDir \
             | sed -n '/^## /,$p' > "$RUNNER_TEMP/notes.md"
           if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
             echo "::error::release-it made no release notes for $new."
