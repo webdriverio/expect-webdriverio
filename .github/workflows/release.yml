@@ -184,8 +184,6 @@ jobs:
         env:
           NODE_ENV: production
       - name: Publish to npm
-        env:
-          NPM_CONFIG_PROVENANCE: true
         run: |
           # Only E404 means "not published": another error (network, registry) must not start a second publish.
           if published=$(npm view "expect-webdriverio@$VERSION" version 2>"$RUNNER_TEMP/npm-view.log"); then
@@ -199,7 +197,8 @@ jobs:
             exit 1
           fi
           if [[ "$VERSION" == *-* ]]; then npm_tag=next; else npm_tag=latest; fi
-          pnpm publish --access public --no-git-checks --tag "$npm_tag"
+          # --provenance: pnpm ignores NPM_CONFIG_*, and without the flag it publishes with no provenance when that step fails
+          pnpm publish --access public --no-git-checks --provenance --tag "$npm_tag"
       - name: Tag
         env:
           GH_TOKEN: ${{ github.token }}
