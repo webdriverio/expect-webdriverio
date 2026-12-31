@@ -112,6 +112,20 @@ jobs:
     env:
       VERSION: ${{ needs.select.outputs.version }}
     steps:
+      - name: Check the approval
+        id: approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Before the publish: if the release environment lost its reviewers, the approve job ran with no approval.
+        run: |
+          approvers=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" \
+            --jq '[.[] | select(.state == "approved") | .user.login] | unique | map("@" + .) | join(", ")')
+          if [ -z "$approvers" ]; then
+            echo "::error::Nobody approved the release environment for this run. Check its required reviewers, then re-run all jobs."
+            exit 1
+          fi
+          echo "Approved by $approvers"
+          echo "approvers=$approvers" >> "$GITHUB_OUTPUT"
       - name: Wait for the tests
         env:
           GH_TOKEN: ${{ github.token }}
@@ -204,6 +218,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ACTOR: ${{ github.actor }}
           ACTOR_ID: ${{ github.actor_id }}
+          APPROVERS: ${{ steps.approval.outputs.approvers }}
         run: |
           tag="v$VERSION"
           existing=$(git rev-parse -q --verify "refs/tags/$tag^{commit}" || true)
@@ -214,15 +229,9 @@ jobs:
             echo "::error::$tag already points to $existing, not to $GITHUB_SHA."
             exit 1
           fi
-          approvers=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" \
-            --jq '[.[] | select(.state == "approved") | .user.login] | unique | map("@" + .) | join(", ")')
-          if [ -z "$approvers" ]; then
-            echo "::error::The approvals API gives no approver of the release environment for this run."
-            exit 1
-          fi
           git config user.name "$ACTOR"
           git config user.email "${ACTOR_ID}+${ACTOR}@users.noreply.github.com"
-          git tag -a "$tag" -m "expect-webdriverio $VERSION" -m "Merged by @$ACTOR, approved by $approvers." "$GITHUB_SHA"
+          git tag -a "$tag" -m "expect-webdriverio $VERSION" -m "Merged by @$ACTOR, approved by $APPROVERS." "$GITHUB_SHA"
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           echo "::add-mask::$auth"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin "refs/tags/$tag"

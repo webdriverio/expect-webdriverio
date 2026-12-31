@@ -68,9 +68,11 @@ jobs:
           NEW_BRANCH: release/${{ github.run_number }}
         # An open version PR is refreshed, not duplicated: a run after new merges on main
         # bumps from the current main again and updates the version and the notes of that PR.
+        # Only a PR that this workflow opened: the force push must not replace another branch.
         run: |
-          open=$(gh pr list --state open --limit 100 --json headRefName \
-            --jq '[.[] | select(.headRefName | startswith("release/")) | .headRefName] | .[]')
+          open=$(gh pr list --state open --base main --limit 100 --json headRefName,isCrossRepository,author \
+            --jq '[.[] | select((.headRefName | test("^release/[0-9]+$")) and (.isCrossRepository | not)
+              and .author.login == "app/github-actions") | .headRefName] | .[]')
           count=$(printf '%s' "$open" | grep -c . || true)
           case $count in
             0) name=$NEW_BRANCH ;;
