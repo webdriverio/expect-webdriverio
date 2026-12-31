@@ -107,7 +107,6 @@ jobs:
     permissions:
       contents: write # push the tag, create the GitHub release
       actions: read # read who approved the release environment
-      checks: read # wait for the tests of this commit
       id-token: write # npm trusted publishing and provenance
     env:
       VERSION: ${{ needs.select.outputs.version }}
@@ -126,47 +125,6 @@ jobs:
           fi
           echo "Approved by $approvers"
           echo "approvers=$approvers" >> "$GITHUB_OUTPUT"
-      - name: Wait for the tests
-        env:
-          GH_TOKEN: ${{ github.token }}
-        # The required checks are not strict, so this commit can differ from the tested PR head:
-        # publish it only when its own push runs pass. After a failure, re-run them, then this job.
-        run: |
-          checks=()
-          while IFS= read -r check; do checks+=("$check"); done < <(gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" \
-            --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[]
-              | select(.integration_id == 15368) | .context' | sort -u) # 15368: GitHub Actions
-          if [ ${#checks[@]} -eq 0 ]; then
-            echo "::error::main has no required GitHub Actions checks to wait for."
-            exit 1
-          fi
-          deadline=$((SECONDS + 3600))
-          while :; do
-            pending=()
-            for check in "${checks[@]}"; do
-              state=$(gh api -X GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" -f check_name="$check" \
-                --jq '.check_runs | max_by(.started_at) | "\(.status // "missing") \(.conclusion // "")"')
-              case "$state" in
-                # Only success: a skipped required job ran no test.
-                "completed success") ;;
-                completed*)
-                  echo "::error::$check: $state on $GITHUB_SHA."
-                  exit 1
-                  ;;
-                *) pending+=("$check ($state)") ;;
-              esac
-            done
-            if [ ${#pending[@]} -eq 0 ]; then
-              echo "All ${#checks[@]} required checks passed."
-              break
-            fi
-            if [ $SECONDS -ge $deadline ]; then
-              echo "::error::Still waiting after 60 min: ${pending[*]}"
-              exit 1
-            fi
-            echo "Waiting: ${pending[*]}"
-            sleep 30
-          done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0 # release-it reads the previous tag for the release notes

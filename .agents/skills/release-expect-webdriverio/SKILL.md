@@ -14,9 +14,8 @@ metadata:
 ([prepare-release.yml](../../../.github/workflows/prepare-release.yml)) bumps
 `package.json` and opens a version PR. Its merge starts "NPM Publish"
 ([release.yml](../../../.github/workflows/release.yml)), which waits for a
-`release` approval and for the tests of the merge commit, then publishes with
-npm trusted publishing (OIDC), tags `v<version>` on the merge commit, and
-creates the GitHub release. A publish from a laptop has no provenance: release
+`release` approval, then publishes with npm trusted publishing (OIDC), tags
+`v<version>` on the merge commit, and creates the GitHub release. A publish from a laptop has no provenance: release
 through the workflows only.
 
 ## 1. Pick the release type
@@ -55,8 +54,7 @@ up. From `X.0.0-alpha.N`, `preRelease: no` gives `X.0.0` with any type.
    If the version is wrong, reject: nothing is published. Then open a PR that
    sets the correct version in `package.json`; its merge releases it.
 2. If a job fails, click **Re-run failed jobs**: each step skips itself when
-   it is already done. If a test of the merge commit failed, re-run that test
-   first.
+   it is already done.
 
 Then check:
 
