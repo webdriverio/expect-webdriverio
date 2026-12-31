@@ -38,7 +38,9 @@ up. From `X.0.0-alpha.N`, `preRelease: no` gives `X.0.0` with any type.
 
 ## 3. Prepare, review, merge
 
-1. Run "Prepare Release" on `main` with the release type.
+1. Run "Prepare Release" on `main` with the release type. It waits for a
+   `release` approval, the same as NPM Publish: click **Review deployments**
+   on the run. A release needs 2 approvals.
 2. In the version PR, read the version and the release notes preview. To
    stop, close the PR and delete its branch: nothing is published.
 3. If a `feat`, `fix` or breaking PR merges on `main` before the version PR,

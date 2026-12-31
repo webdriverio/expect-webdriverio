@@ -42,6 +42,8 @@ env:
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    # Only project-publishers can start a version PR: the job pushes a branch with a contents: write token.
+    environment: release
     permissions:
       contents: write # push the release branch
       pull-requests: write # open the version PR

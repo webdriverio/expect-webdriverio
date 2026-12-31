@@ -121,10 +121,11 @@ git grep --untracked -nE "[Mm]ultiremote" -- ':!AGENTS.md' \
 No step pushes a commit to `main`, so no bot token or GitHub App is needed:
 
 1. "Prepare Release" ([prepare-release.yml](.github/workflows/prepare-release.yml)),
-   started by hand, bumps `package.json` and opens a version PR (body from
+   started by hand and approved in the `release` environment, bumps
+   `package.json` and opens a version PR (body from
    [release-pr-body.md](.github/release-pr-body.md)), or refreshes the open one
-   from the current `main`. A PR that `GITHUB_TOKEN`
-   opens starts no workflow, so it starts the tests with `workflow_dispatch`.
+   from the current `main`. A PR that `GITHUB_TOKEN` opens starts no workflow,
+   so it starts the tests with `workflow_dispatch`.
 2. "NPM Publish" ([release.yml](.github/workflows/release.yml)) starts on the
    merge and releases that commit if it changed the version and `v<version>`
    has no tag. It warns about `feat`, `fix` and breaking commits merged after
