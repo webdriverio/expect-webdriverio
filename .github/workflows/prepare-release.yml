@@ -1,0 +1,157 @@
+name: Prepare Release
+
+# Opens a version PR. Its merge starts "NPM Publish" (release.yml). No step pushes to main,
+# so no bot token is needed: the main ruleset refuses a direct push with GITHUB_TOKEN.
+# v7.x releases come from the v7 branch.
+on:
+  workflow_dispatch:
+    inputs:
+      releaseType:
+        description: "Release type - patch, minor or major (from 8.0.0-alpha.N, all give 8.0.0)"
+        required: true
+        type: choice
+        default: "patch"
+        options:
+          - patch
+          - minor
+          - major
+      preRelease:
+        description: 'Pre-release - "yes" gives X.Y.Z-alpha.N on `next` (the release type applies only from a stable version)'
+        required: true
+        type: choice
+        default: "no"
+        options:
+          - "yes"
+          - "no"
+
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
+
+permissions: {}
+
+# bash adds pipefail, so a failed command before a pipe fails the step.
+defaults:
+  run:
+    shell: bash
+
+env:
+  # the husky pre-commit hook builds the project
+  HUSKY: 0
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the release branch
+      pull-requests: write # open the version PR
+      actions: write # start the tests: a PR opened with GITHUB_TOKEN starts no workflow
+    env:
+      BRANCH: release/${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: 'main'
+          fetch-depth: 0 # release-it reads the previous tag for the release notes
+          fetch-tags: true
+          # Only the push step gets the token, so install and release-it code cannot read it from .git/config.
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Stop if a version PR is open
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Two open version PRs would bump from the same base and publish the same version twice.
+        # The PR of this run is not counted, so "Re-run failed jobs" can finish it.
+        run: |
+          open=$(gh pr list --state open --limit 100 --json number,headRefName \
+            | jq -r --arg branch "$BRANCH" \
+              '[.[] | select((.headRefName | startswith("release/")) and .headRefName != $branch) | "#\(.number)"] | join(" ")')
+          if [ -n "$open" ]; then
+            echo "::error::A version PR is already open: $open. Merge or close it first."
+            exit 1
+          fi
+      - name: Stop if a merged version is not released
+        # NPM Publish may still wait for approval, or its approval was rejected: bumping again would skip that version.
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if ! git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::error::$version is on main but has no v$version tag. Approve or re-run its NPM Publish run first."
+            exit 1
+          fi
+      - name: Bump Version
+        id: bump
+        env:
+          RELEASE_TYPE: ${{ inputs.releaseType }}
+          PRE_RELEASE: ${{ inputs.preRelease }}
+        run: |
+          old=$(node -p "require('./package.json').version")
+          if [ "$PRE_RELEASE" = "yes" ]; then
+            # From a stable version start X.Y.Z-alpha.0 with the release type, else bump the alpha
+            if [[ "$old" == *-* ]]; then bump=(prerelease); else bump=("pre$RELEASE_TYPE"); fi
+            bump+=(--preid alpha)
+          else
+            bump=("$RELEASE_TYPE")
+          fi
+          new=$(npm version "${bump[@]}" --no-git-tag-version --ignore-scripts)
+          new=${new#v}
+          # The notes that NPM Publish puts in the GitHub release.
+          # --no-npm: release-it otherwise stops on "Not authenticated with npm"; the bump made the tree dirty.
+          pnpm exec release-it "$new" --changelog --ci --no-npm --no-git.requireCleanWorkingDir \
+            | sed -n '/^## /,$p' > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "::error::release-it made no release notes for $new."
+            exit 1
+          fi
+          if [[ "$new" == *-* ]]; then npm_tag=next; else npm_tag=latest; fi
+          {
+            echo "old=$old"
+            echo "new=$new"
+            echo "npmTag=$npm_tag"
+          } >> "$GITHUB_OUTPUT"
+      - name: Open Version PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+          ACTOR_ID: ${{ github.actor_id }}
+          OLD: ${{ steps.bump.outputs.old }}
+          NEW: ${{ steps.bump.outputs.new }}
+          NPM_TAG: ${{ steps.bump.outputs.npmTag }}
+          RELEASE_TYPE: ${{ inputs.releaseType }}
+          PRE_RELEASE: ${{ inputs.preRelease }}
+          PUBLISH_URL: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/release.yml
+        # The commit is under the person who started this run; after the squash merge it stays the author.
+        run: |
+          title="chore: release v$NEW"
+          git config user.name "$ACTOR"
+          git config user.email "${ACTOR_ID}+${ACTOR}@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add package.json
+          git commit -m "$title"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          # --force: the branch belongs to this run; a re-run bumps from the same main again.
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push --force origin "$BRANCH"
+          # shellcheck disable=SC2016 # the JavaScript below is in single quotes on purpose
+          node -e '
+            const fs = require("node:fs")
+            const e = process.env
+            const values = { old: e.OLD, new: e.NEW, npmTag: e.NPM_TAG, actor: e.ACTOR, releaseType: e.RELEASE_TYPE,
+              preRelease: e.PRE_RELEASE, publishUrl: e.PUBLISH_URL, notes: fs.readFileSync(e.RUNNER_TEMP + "/notes.md", "utf8").trimEnd() }
+            let body = fs.readFileSync(".github/release-pr-body.md", "utf8")
+            // A replacer function, so a $& or $` in a commit message stays literal.
+            for (const [key, value] of Object.entries(values)) body = body.replaceAll(`{{${key}}}`, () => value)
+            fs.writeFileSync(e.RUNNER_TEMP + "/body.md", body)
+          '
+          if [ "$(gh pr view "$BRANCH" --json state --jq .state 2>/dev/null)" = "OPEN" ]; then
+            gh pr edit "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi
+          gh workflow run test.yml --ref "$BRANCH"
+          gh workflow run e2e.yml --ref "$BRANCH"

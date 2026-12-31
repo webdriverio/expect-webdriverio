@@ -116,6 +116,25 @@ git grep --untracked -nE "[Mm]ultiremote" -- ':!AGENTS.md' \
   | grep -vE "isMultiremote|multiremotebrowser|/docs/multiremote"
 ```
 
+## Releases
+
+No step pushes a commit to `main`, so no bot token or GitHub App is needed:
+
+1. "Prepare Release" ([prepare-release.yml](.github/workflows/prepare-release.yml)),
+   started by hand, bumps `package.json` and opens a version PR (body from
+   [release-pr-body.md](.github/release-pr-body.md)). A PR that `GITHUB_TOKEN`
+   opens starts no workflow, so it starts the tests with `workflow_dispatch`.
+2. "NPM Publish" ([release.yml](.github/workflows/release.yml)) starts on the
+   merge and releases that commit if it changed the version and `v<version>`
+   has no tag. It waits for one approval of the `release` environment
+   (`project-publishers`) and for the required checks of the merge commit,
+   then publishes with npm trusted publishing, tags, and creates the GitHub
+   release. Keep the file name: the npm trusted publisher is bound to
+   `release.yml`.
+
+Each step skips itself when it is already done, so "Re-run failed jobs" is the
+recovery. Follow the [release](.agents/skills/release-expect-webdriverio/SKILL.md) skill.
+
 ## Working agreement
 
 - Inspect `git status -sb` before editing. Do not switch branches or rewrite

@@ -1,103 +1,207 @@
-name: Manual NPM Publish
+name: NPM Publish
 
-# v7.x releases come from the v7 branch.
+# Starts on the merge of a version PR (see prepare-release.yml) and publishes exactly that commit,
+# so the npm package, its provenance and the tag all point to the same code.
+# Keep the file name: the npm trusted publisher of expect-webdriverio is bound to release.yml.
 on:
-  workflow_dispatch:
-    inputs:
-      releaseType:
-        description: "Release type - patch, minor or major (from 8.0.0-alpha.N, all give 8.0.0)"
-        required: true
-        type: choice
-        default: "patch"
-        options:
-          - patch
-          - minor
-          - major
-      preRelease:
-        description: 'Pre-release - "yes" publishes X.Y.Z-alpha.N on `next` (the release type applies only from a stable version)'
-        required: true
-        type: choice
-        default: "no"
-        options:
-          - "yes"
-          - "no"
+  push:
+    branches:
+      - main
+    paths:
+      - 'package.json'
+
+permissions: {}
+
+# bash adds pipefail, so a failed command before a pipe fails the step.
+defaults:
+  run:
+    shell: bash
 
 env:
-  NPM_CONFIG_PROVENANCE: true
+  # `pnpm publish` runs the `prepare` script, which installs the husky hooks
+  HUSKY: 0
 
 jobs:
-  authorize:
-    name: Authorize Actor
-    uses: ./.github/workflows/authorize-publisher.yml
-    secrets:
-      WDIO_BOT_GITHUB_TOKEN: ${{ secrets.WDIO_BOT_GITHUB_TOKEN }}
-  release:
-    needs: [authorize]
+  select:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      id-token: write
+      contents: read
+    outputs:
+      version: ${{ steps.set.outputs.version }}
     steps:
-      - name: Check Push Access
-        # npm publishes before the git push: stop now if the push token cannot bypass the rulesets of main
-        run: |
-          set -o pipefail
-          api() { curl --fail-with-body --silent --show-error -H "Authorization: Bearer $PUSH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}$1"; }
-          # Assignments, not `$(...)` inside `echo` or `for`, so that a failed API call stops the step
-          repo=$(api "")
-          echo "Write access: $(jq -r '.permissions.push // "not reported for this token"' <<< "$repo")"
-          ids=$(api "/rules/branches/main" | jq -r '[.[].ruleset_id] | unique | .[]')
-          for id in $ids; do
-            ruleset=$(api "/rulesets/$id")
-            name=$(jq -r '.name' <<< "$ruleset")
-            bypass=$(jq -r '.current_user_can_bypass' <<< "$ruleset")
-            echo "Ruleset '$name': current_user_can_bypass=$bypass"
-            if [[ "$bypass" != "always" && "$bypass" != "exempt" ]]; then
-              echo "::error::The push token cannot bypass the ruleset '$name' of main, so the release push would be rejected"
-              exit 1
-            fi
-          done
-        env:
-          PUSH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: 'main'
-          fetch-depth: 0
+          fetch-depth: 2
+          fetch-tags: true
+          persist-credentials: false
+      - id: set
+        # Only the commit that changed the version releases it: a later push that touches package.json
+        # (a Dependabot merge) must not start a second run that publishes and tags a different commit.
+        run: |
+          version=$(node -p "require('./package.json').version")
+          before=$(git show HEAD^:package.json | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+          if [ "$version" = "$before" ]; then
+            echo "$version: version not changed by this commit, skipping"
+          elif git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "$version: already tagged, skipping"
+          else
+            echo "$version: no tag, releasing"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Required reviewers: project-publishers.
+  approve:
+    needs: select
+    if: ${{ needs.select.outputs.version != '' }}
+    runs-on: ubuntu-latest
+    environment: release
+    permissions: {}
+    steps:
+      - run: echo "Release approved"
+
+  release:
+    needs: [select, approve]
+    if: ${{ needs.select.outputs.version != '' }}
+    runs-on: ubuntu-latest
+    # The npm environment allows only main and has no reviewers. Once the npm trusted publisher also names
+    # it, a changed release.yml on another branch gets no npm token. The approval is on the approve job.
+    environment: npm
+    # Per job, not per workflow: every Dependabot merge also starts this workflow, and a workflow-level
+    # group keeps only one pending run, so a later run could cancel a release that waits in the queue.
+    concurrency:
+      group: publish
+      cancel-in-progress: false
+    permissions:
+      contents: write # push the tag, create the GitHub release
+      actions: read # read who approved the release environment
+      checks: read # wait for the tests of this commit
+      id-token: write # npm trusted publishing and provenance
+    env:
+      VERSION: ${{ needs.select.outputs.version }}
+    steps:
+      - name: Wait for the tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # The required checks are not strict, so this commit can differ from the tested PR head:
+        # publish it only when its own push runs pass. After a failure, re-run them, then this job.
+        run: |
+          checks=()
+          while IFS= read -r check; do checks+=("$check"); done < <(gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" \
+            --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[]
+              | select(.integration_id == 15368) | .context' | sort -u) # 15368: GitHub Actions
+          if [ ${#checks[@]} -eq 0 ]; then
+            echo "::error::main has no required GitHub Actions checks to wait for."
+            exit 1
+          fi
+          deadline=$((SECONDS + 3600))
+          while :; do
+            pending=()
+            for check in "${checks[@]}"; do
+              state=$(gh api -X GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" -f check_name="$check" \
+                --jq '.check_runs | max_by(.started_at) | "\(.status // "missing") \(.conclusion // "")"')
+              case "$state" in
+                "completed success" | "completed neutral" | "completed skipped") ;;
+                completed*)
+                  echo "::error::$check: $state on $GITHUB_SHA."
+                  exit 1
+                  ;;
+                *) pending+=("$check ($state)") ;;
+              esac
+            done
+            if [ ${#pending[@]} -eq 0 ]; then
+              echo "All ${#checks[@]} required checks passed."
+              break
+            fi
+            if [ $SECONDS -ge $deadline ]; then
+              echo "::error::Still waiting after 60 min: ${pending[*]}"
+              exit 1
+            fi
+            echo "Waiting: ${pending[*]}"
+            sleep 30
+          done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0 # release-it reads the previous tag for the release notes
+          fetch-tags: true
+          # Only the tag push gets the token, so install, build and release-it code cannot read it from .git/config.
+          persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 24.x
+          node-version-file: .nvmrc
           check-latest: true
-      - name: Git Setup
-        run: |
-          git config --global user.email "bot@webdriver.io"
-          git config --global user.name "WebdriverIO Release Bot"
+          registry-url: https://registry.npmjs.org/
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
+      - name: Release Notes
+        # On the parent commit, so the version commit itself is not in the notes.
+        run: |
+          # release-it needs a branch, not a detached HEAD. --no-npm: it otherwise checks the npm login.
+          git switch -q -c release-notes HEAD^
+          pnpm exec release-it "$VERSION" --changelog --ci --no-npm --no-git.requireUpstream \
+            | sed -n '/^## /,$p' > "$RUNNER_TEMP/notes.md"
+          git switch -q --detach "$GITHUB_SHA"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "::error::release-it made no release notes for $VERSION."
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/notes.md"
       - name: Build Project
         run: pnpm run build
         env:
           NODE_ENV: production
-      - name: Pick Version
-        id: version
+      - name: Publish to npm
+        env:
+          NPM_CONFIG_PROVENANCE: true
         run: |
-          CURRENT=$(node -p "require('./package.json').version")
-          if [[ "$PRE_RELEASE" == "yes" ]]; then
-            # From a stable version start X.Y.Z-alpha.0 with the release type, else bump the alpha
-            if [[ "$CURRENT" == *-* ]]; then INCREMENT=""; else INCREMENT="$RELEASE_TYPE"; fi
-            ARGS="$INCREMENT --preRelease=alpha --github.preRelease --github.makeLatest=false --npm.tag=next"
-          else
-            ARGS="$RELEASE_TYPE --npm.tag=latest"
+          # Only E404 means "not published": another error (network, registry) must not start a second publish.
+          if published=$(npm view "expect-webdriverio@$VERSION" version 2>"$RUNNER_TEMP/npm-view.log"); then
+            if [ -n "$published" ]; then
+              echo "expect-webdriverio@$VERSION is already published, skipping"
+              exit 0
+            fi
+          elif ! grep -q E404 "$RUNNER_TEMP/npm-view.log"; then
+            cat "$RUNNER_TEMP/npm-view.log"
+            echo "::error::npm view expect-webdriverio@$VERSION failed, so it is not known if it is published."
+            exit 1
           fi
-          OUTPUT=$(pnpm exec release-it $ARGS --release-version --ci --npm.skipChecks --no-git.requireCleanWorkingDir)
-          NEXT=$(echo "$OUTPUT" | tail -1)
-          if [[ ! "$NEXT" =~ ^[0-9]+\. ]]; then echo "::error::Cannot compute the next version: '$NEXT'"; exit 1; fi
-          echo "Releasing $NEXT ($CURRENT → $NEXT)"
-          echo "args=$ARGS" >> "$GITHUB_OUTPUT"
+          if [[ "$VERSION" == *-* ]]; then npm_tag=next; else npm_tag=latest; fi
+          pnpm publish --access public --no-git-checks --tag "$npm_tag"
+      - name: Tag
         env:
-          RELEASE_TYPE: ${{ github.event.inputs.releaseType }}
-          PRE_RELEASE: ${{ github.event.inputs.preRelease }}
-      - name: Release
-        run: pnpm exec release-it ${{ steps.version.outputs.args }} --github.release --ci --npm.skipChecks --no-git.requireCleanWorkingDir
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+          ACTOR_ID: ${{ github.actor_id }}
+        run: |
+          tag="v$VERSION"
+          existing=$(git rev-parse -q --verify "refs/tags/$tag^{commit}" || true)
+          if [ "$existing" = "$GITHUB_SHA" ]; then
+            echo "$tag already points to this commit, skipping"
+            exit 0
+          elif [ -n "$existing" ]; then
+            echo "::error::$tag already points to $existing, not to $GITHUB_SHA."
+            exit 1
+          fi
+          approvers=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" \
+            --jq '[.[] | select(.state == "approved") | .user.login] | unique | map("@" + .) | join(", ")')
+          if [ -z "$approvers" ]; then
+            echo "::error::The approvals API gives no approver of the release environment for this run."
+            exit 1
+          fi
+          git config user.name "$ACTOR"
+          git config user.email "${ACTOR_ID}+${ACTOR}@users.noreply.github.com"
+          git tag -a "$tag" -m "expect-webdriverio $VERSION" -m "Merged by @$ACTOR, approved by $approvers." "$GITHUB_SHA"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin "refs/tags/$tag"
+      - name: GitHub Release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "The $tag release already exists, skipping"
+            exit 0
+          fi
+          if [[ "$VERSION" == *-* ]]; then flags=(--prerelease --latest=false); else flags=(--latest); fi
+          gh release create "$tag" --verify-tag "${flags[@]}" --title "Release $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
