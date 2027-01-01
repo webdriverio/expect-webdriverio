@@ -1,6 +1,6 @@
 import { vi, test, describe, expect } from 'vitest'
 
-import { awaitMocks, getElementsPerInstance, getPerInstanceValues, hasMultiRemoteFlag, hasSameInstanceNames, isBrowser, isMock, isMultiRemoteBrowser, isMultiRemoteMatcher, isMultiRemoteMock, isMultiRemoteValues } from '../../src/util/multiRemoteUtils.js'
+import { awaitMocks, getElementsPerInstance, getInstanceOrUndefined, getPerInstanceValues, hasMultiRemoteFlag, hasSameInstanceNames, isBrowser, isMock, isMultiRemoteBrowser, isMultiRemoteMatcher, isMultiRemoteMock, isMultiRemoteValues } from '../../src/util/multiRemoteUtils.js'
 import { multiRemote } from '../../src/api/index.js'
 import { browserFactory, createMultiRemoteElementArrayMock, createMultiRemoteElementMock, multiRemoteBrowserFactory, multiRemoteMockFactory, setWdioKind } from '../__mocks__/@wdio/globals.js'
 
@@ -169,6 +169,16 @@ describe('multiRemoteUtils', () => {
 
             expect(perInstance.chrome).toEqual([elements[0].getInstance('chrome'), getInstance('chrome')])
             expect(perInstance.firefox).toEqual([elements[0].getInstance('firefox')])
+        })
+    })
+
+    describe(getInstanceOrUndefined, () => {
+        test('returns the element when the instance exists, and undefined when getInstance throws', () => {
+            const element = createMultiRemoteElementMock({ chrome: browserFactory(), firefox: browserFactory() }, 'sel')
+            const chromeElement = element.getInstance('chrome')
+
+            expect(getInstanceOrUndefined(element, 'chrome')).toBe(chromeElement)
+            expect(getInstanceOrUndefined(element, 'safari')).toBeUndefined()
         })
     })
 
